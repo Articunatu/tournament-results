@@ -25,3 +25,12 @@ Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To u
 ## Further help
 
 To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+
+## Tailwind usage in this project
+
+- This application uses Tailwind CSS from `src/styles.css` for utility-first styling.
+- Prefer Tailwind utility classes directly in component templates instead of per-component `.css` files.
+- If you need reusable patterns, add them to `src/styles.css` under `@layer components` as named classes (e.g. `.card { @apply bg-white p-4 rounded }`).
+- Do not delete a component's `.css` file without first removing its `styleUrls` reference in the component decorator.
+
+If you want, I can convert remaining per-component styles to global utilities and remove their `.css` files.

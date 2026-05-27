@@ -1,0 +1,50 @@
+<div class="w-full overflow-x-auto">
+	<p-table
+		[value]="players"
+		dataKey="id"
+		[paginator]="true"
+		[rows]="5"
+		[rowsPerPageOptions]="rowsOptions"
+		[tableStyle]="{'min-width':'600px'}"
+		class="shadow-sm rounded"
+		[responsiveLayout]="'scroll'"
+	>
+		<ng-template pTemplate="header">
+			<tr class="table-header">
+				<th class="table-cell"></th>
+				<th class="table-cell table-index">#</th>
+				<th pSortableColumn="name" class="table-cell table-player text-left">Player</th>
+				<th *ngFor="let t of tournaments" class="table-cell text-center">{{ t }}</th>
+				<th pSortableColumn="total" class="table-cell table-total">Total</th>
+			</tr>
+		</ng-template>
+
+		<ng-template pTemplate="body" let-player let-rowIndex="rowIndex">
+			<tr>
+				<td class="table-cell text-center">
+					<button pRowToggler type="button" class="p-0 bg-transparent">
+						<i class="pi pi-chevron-down"></i>
+					</button>
+				</td>
+				<td class="table-cell table-index">{{ rowIndex + 1 }}</td>
+				<td class="table-cell table-player text-left">{{ player.name }}</td>
+				<td *ngFor="let t of tournaments" class="table-cell text-center">{{ player.results[t] || 0 }}</td>
+				<td class="table-cell table-total">{{ player.total }}</td>
+			</tr>
+		</ng-template>
+
+		<ng-template pTemplate="rowexpansion" let-player>
+			<tr>
+				<td [attr.colspan]="tournaments.length + 4" class="p-0">
+					<div class="p-4 bg-gray-50">
+						<div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+							<div *ngFor="let t of tournaments" class="text-sm">
+								<span class="font-semibold">{{ t }}:</span> {{ player.results[t] || 0 }}
+							</div>
+						</div>
+					</div>
+				</td>
+			</tr>
+		</ng-template>
+	</p-table>
+</div>
