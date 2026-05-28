@@ -22,8 +22,8 @@
 
         <ng-template pTemplate="body" let-player>
         <tr>
-            <td class="table-cell">{{ player.tag }}</td>
-            <td class="table-cell">{{ player.fullName }}</td>
+            <td class="table-cell"><a [routerLink]="['/players', player.id]" class="text-blue-600">{{ player.tag }}</a></td>
+            <td class="table-cell"><a [routerLink]="['/players', player.id]" class="text-blue-600">{{ player.fullName }}</a></td>
             <td class="table-cell">{{ player.totalPoints }}</td>
         </tr>
         </ng-template>

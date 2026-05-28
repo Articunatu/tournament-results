@@ -2,6 +2,7 @@ package tr_server.tr_server.tr_domain;
 
 import lombok.*;
 
+import java.time.LocalDate;
 import java.util.UUID;
 
 import jakarta.persistence.Entity;
@@ -23,6 +24,8 @@ public class Tournament {
     private UUID id;
 
     private String name;
+
+    private LocalDate date;
 
     @Enumerated(EnumType.STRING)
     private TournamentType type;

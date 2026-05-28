@@ -9,12 +9,14 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { RankingComponent } from './ranking/ranking.component';
 import { PlayerListComponent } from './players/player-list.component';
+import { PlayerDetailComponent } from './players/player-detail.component';
 
 @NgModule({
   declarations: [
     AppComponent,
-    RankingComponent
-    ,PlayerListComponent
+    RankingComponent,
+    PlayerListComponent,
+    PlayerDetailComponent
   ],
   imports: [
     BrowserModule,
