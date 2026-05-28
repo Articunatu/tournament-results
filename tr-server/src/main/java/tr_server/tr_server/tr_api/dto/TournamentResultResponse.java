@@ -2,17 +2,19 @@ package tr_server.tr_server.tr_api.dto;
 
 import java.util.UUID;
 
-public class TournamentResultDto {
+public class TournamentResultResponse {
     private UUID playerId;
     private String playerTag;
     private int placement;
+    private int points;
 
-    public TournamentResultDto() {}
+    public TournamentResultResponse() {}
 
-    public TournamentResultDto(UUID playerId, String playerTag, int placement) {
+    public TournamentResultResponse(UUID playerId, String playerTag, int placement, int points) {
         this.playerId = playerId;
         this.playerTag = playerTag;
         this.placement = placement;
+        this.points = points;
     }
 
     public UUID getPlayerId() { return playerId; }
@@ -23,4 +25,7 @@ public class TournamentResultDto {
 
     public int getPlacement() { return placement; }
     public void setPlacement(int placement) { this.placement = placement; }
+
+    public int getPoints() { return points; }
+    public void setPoints(int points) { this.points = points; }
 }

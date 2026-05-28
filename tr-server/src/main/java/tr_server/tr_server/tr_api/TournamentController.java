@@ -14,7 +14,7 @@ import tr_server.tr_server.tr_domain.Tournament;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import tr_server.tr_server.tr_persistence.ResultRepository;
-import tr_server.tr_server.tr_api.dto.TournamentResultDto;
+import tr_server.tr_server.tr_api.dto.TournamentResultResponse;
 import tr_server.tr_server.tr_domain.Result;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -50,12 +50,13 @@ public class TournamentController {
     }
 
     @GetMapping("/{id}/results")
-    public Page<TournamentResultDto> getTournamentResults(@PathVariable UUID id, Pageable pageable) {
+    public Page<TournamentResultResponse> getTournamentResults(@PathVariable UUID id, Pageable pageable) {
         Page<Result> page = resultRepository.findByTournamentId(id, pageable);
-        return page.map(r -> new TournamentResultDto(
-                r.getPlayer() != null ? r.getPlayer().getId() : null,
-                r.getPlayer() != null ? r.getPlayer().getTag() : null,
-                r.getPlacement()
+        return page.map(r -> new TournamentResultResponse(
+            r.getPlayer() != null ? r.getPlayer().getId() : null,
+            r.getPlayer() != null ? r.getPlayer().getTag() : null,
+            r.getPlacement(),
+            r.getPoints()
         ));
     }
 }

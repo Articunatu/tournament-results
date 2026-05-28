@@ -36,7 +36,7 @@ public class Player {
 
     public int getTotalPoints() {
         return results.stream()
-            .mapToInt(Result::calculatePoints)
+            .mapToInt(Result::getPoints)
             .sum();
     }
 }

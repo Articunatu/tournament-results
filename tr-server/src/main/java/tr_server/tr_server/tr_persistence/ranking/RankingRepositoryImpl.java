@@ -4,7 +4,7 @@ public class RankingRepositoryImpl implements RankingRepository {
     private EntityManager em;
 
     @Override
-    public Optional<PlayerDetails> findById(UUID id) {
+    public List<Ranking> getTopRankings(RankingRequest request, PageFilter pageFilter) {
         var player = em.find(Player.class, id);
         if (player == null) return Optional.empty();
 

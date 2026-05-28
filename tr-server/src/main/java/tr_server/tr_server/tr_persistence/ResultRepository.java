@@ -9,4 +9,5 @@ import java.util.UUID;
 public interface ResultRepository extends JpaRepository<Result, UUID> {
     Page<Result> findByPlayerId(UUID playerId, Pageable pageable);
     Page<Result> findByTournamentId(UUID tournamentId, Pageable pageable);
+    java.util.List<Result> findAllByTournamentId(UUID tournamentId);
 }

@@ -9,6 +9,9 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Column;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 
 @Getter
 @Setter
@@ -27,7 +30,17 @@ public class Result {
 
     private int placement;
 
+    @Column(nullable = false)
+    private int points;
+
     public int calculatePoints() {
+        if (tournament == null || tournament.getType() == null) return 0;
         return tournament.getType().getPointsForPlacement(placement);
+    }
+
+    @PrePersist
+    @PreUpdate
+    public void updatePoints() {
+        this.points = calculatePoints();
     }
 }

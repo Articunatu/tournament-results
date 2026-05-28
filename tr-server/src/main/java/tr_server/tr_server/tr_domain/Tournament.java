@@ -16,9 +16,9 @@ import jakarta.persistence.Table;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-
 @Entity
 @Table(name = "tournaments")
+@jakarta.persistence.EntityListeners(TournamentEntityListener.class)
 public class Tournament {
     @Id @GeneratedValue
     private UUID id;
