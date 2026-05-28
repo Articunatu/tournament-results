@@ -10,6 +10,8 @@ import { AppComponent } from './app.component';
 import { RankingComponent } from './ranking/ranking.component';
 import { PlayerListComponent } from './players/player-list.component';
 import { PlayerDetailComponent } from './players/player-detail.component';
+import { TournamentListComponent } from './tournaments/tournament-list.component';
+import { TournamentDetailComponent } from './tournaments/tournament-detail.component';
 
 @NgModule({
   declarations: [
@@ -17,6 +19,8 @@ import { PlayerDetailComponent } from './players/player-detail.component';
     RankingComponent,
     PlayerListComponent,
     PlayerDetailComponent
+    ,TournamentListComponent
+    ,TournamentDetailComponent
   ],
   imports: [
     BrowserModule,
