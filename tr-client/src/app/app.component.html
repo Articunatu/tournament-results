@@ -1,1 +1,10 @@
-<app-ranking></app-ranking>
+<div class="p-4 bg-white border-b">
+	<nav class="flex gap-4">
+		<a routerLink="/" routerLinkActive="active-link" [routerLinkActiveOptions]="{ exact: true }" class="text-blue-600">Ranking</a>
+		<a routerLink="/players" routerLinkActive="active-link" class="text-blue-600">Players</a>
+	</nav>
+</div>
+
+<main class="p-4">
+	<router-outlet></router-outlet>
+</main>

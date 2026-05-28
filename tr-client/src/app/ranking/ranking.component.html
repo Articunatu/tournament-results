@@ -8,6 +8,10 @@
 		[tableStyle]="{'min-width':'600px'}"
 		class="shadow-sm rounded"
 		[responsiveLayout]="'scroll'"
+		[lazy]="true"
+		(onLazyLoad)="loadPlayers($event)"
+		[totalRecords]="totalRecords"
+		[loading]="loading"
 	>
 		<ng-template pTemplate="header">
 			<tr class="table-header">

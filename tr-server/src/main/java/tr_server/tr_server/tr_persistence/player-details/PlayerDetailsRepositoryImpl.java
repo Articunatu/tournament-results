@@ -1,5 +1,5 @@
 @Repository
-public class PlayerDetailsRepositoryImpl implements IPlayerDetailsRepository {
+public class PlayerDetailsRepositoryImpl implements PlayerDetailsRepository {
     @PersistenceContext
     private EntityManager em;
 

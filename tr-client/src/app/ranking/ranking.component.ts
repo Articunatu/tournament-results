@@ -1,44 +1,43 @@
 import { Component, OnInit } from '@angular/core';
-
-interface Player {
-  id: number;
-  name: string;
-  results: { [tournament: string]: number };
-  total?: number;
-}
+import { PlayerService, PlayerSummary } from '../players/player.service';
 
 @Component({
   selector: 'app-ranking',
   templateUrl: './ranking.component.html'
 })
-export class RankingComponent {
+export class RankingComponent implements OnInit {
   tournaments: string[] = ['Tourney A', 'Tourney B', 'Tourney C', 'Tourney D'];
 
-  players: Player[] = [
-    { id: 1, name: 'Alice',  results: { 'Tourney A': 10, 'Tourney B': 5,  'Tourney C': 7 } },
-    { id: 2, name: 'Bob',    results: { 'Tourney A': 8,  'Tourney B': 12, 'Tourney D': 3 } },
-    { id: 3, name: 'Charlie',results: { 'Tourney B': 6,  'Tourney C': 4,  'Tourney D': 9 } },
-  ];
-
-  ngOnInit(): void {
-    this.updateTotals();
-  }
-
-  updateTotals(): void {
-    this.players.forEach(p => (p as any).total = this.getSum(p));
-  }
-
+  players: PlayerSummary[] = [];
+  totalRecords = 0;
+  loading = false;
   rowsOptions = [5, 10, 20];
 
-  getSum(player: Player): number {
-    let total = 0;
-    for (const t of this.tournaments) {
-      total += (player.results[t] || 0);
-    }
-    return total;
+  constructor(private playerService: PlayerService) {}
+
+  ngOnInit(): void {
+    // initial load
+    this.loadPlayers({ first: 0, rows: 5 });
   }
 
-  trackByPlayer(_: number, p: Player) {
+  loadPlayers(event: any) {
+    this.loading = true;
+    const page = Math.floor((event.first || 0) / (event.rows || 5));
+    const size = event.rows || 5;
+    let sortParam: string | undefined = undefined;
+    if (event.sortField) {
+      const dir = event.sortOrder === -1 ? 'desc' : 'asc';
+      sortParam = `${event.sortField},${dir}`;
+    }
+
+    this.playerService.getPlayers(page, size, sortParam).subscribe(res => {
+      this.players = res.content || [];
+      this.totalRecords = res.totalElements || 0;
+      this.loading = false;
+    }, () => this.loading = false);
+  }
+
+  trackByPlayer(_: number, p: PlayerSummary) {
     return p.id;
   }
 

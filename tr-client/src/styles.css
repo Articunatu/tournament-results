@@ -5,3 +5,9 @@
 @import "primeng/resources/themes/saga-blue/theme.css";
 @import "primeng/resources/primeng.min.css";
 @import "primeicons/primeicons.css";
+
+@layer components {
+	.active-link {
+		@apply text-blue-800 font-semibold border-b-2 border-blue-600;
+	}
+}
