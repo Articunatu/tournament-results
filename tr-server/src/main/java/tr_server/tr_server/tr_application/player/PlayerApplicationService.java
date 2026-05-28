@@ -12,18 +12,20 @@ import java.util.UUID;
 @Service
 public class PlayerApplicationService {
     private final PlayerRepository playerRepository;
+    private final PlayerMapper playerMapper;
 
-    public PlayerApplicationService(PlayerRepository playerRepository) {
+    public PlayerApplicationService(PlayerRepository playerRepository, PlayerMapper playerMapper) {
         this.playerRepository = playerRepository;
+        this.playerMapper = playerMapper;
     }
 
     public Page<PlayerSummary> list(Pageable pageable) {
         Page<Player> page = playerRepository.findAll(pageable);
-        return page.map(PlayerMapper::toSummary);
+        return page.map(playerMapper::toSummary);
     }
 
     public PlayerSummary get(UUID id) {
         Player p = playerRepository.findById(id).orElseThrow();
-        return PlayerMapper.toSummary(p);
+        return playerMapper.toSummary(p);
     }
 }

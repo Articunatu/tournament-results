@@ -33,7 +33,7 @@ public class TournamentApplicationServiceTest {
         Page<Tournament> page = new PageImpl<>(List.of(t));
         when(trepo.findAll(any(Pageable.class))).thenReturn(page);
 
-        TournamentApplicationService svc = new TournamentApplicationService(trepo, Mockito.mock(ResultRepository.class));
+        TournamentApplicationService svc = new TournamentApplicationService(trepo, Mockito.mock(ResultRepository.class), new TournamentMapper());
         Page<TournamentSummary> res = svc.list(Pageable.unpaged());
 
         assertEquals(1, res.getTotalElements());
@@ -41,6 +41,16 @@ public class TournamentApplicationServiceTest {
         assertEquals(id, s.getId());
         assertEquals("Autumn Cup", s.getName());
         assertEquals(LocalDate.of(2023,10,10), s.getDate());
+    }
+
+    @Test
+    void list_empty_page_returns_no_elements() {
+        TournamentRepository trepo = Mockito.mock(TournamentRepository.class);
+        when(trepo.findAll(any(Pageable.class))).thenReturn(new PageImpl<>(List.of()));
+
+        TournamentApplicationService svc = new TournamentApplicationService(trepo, Mockito.mock(ResultRepository.class), new TournamentMapper());
+        Page<TournamentSummary> res = svc.list(Pageable.unpaged());
+        assertEquals(0, res.getTotalElements());
     }
 
     @Test
@@ -60,7 +70,7 @@ public class TournamentApplicationServiceTest {
         Page<Result> page = new PageImpl<>(List.of(r));
         when(rrepo.findByTournamentId(any(UUID.class), any(Pageable.class))).thenReturn(page);
 
-        TournamentApplicationService svc = new TournamentApplicationService(Mockito.mock(TournamentRepository.class), rrepo);
+        TournamentApplicationService svc = new TournamentApplicationService(Mockito.mock(TournamentRepository.class), rrepo, new TournamentMapper());
         Page<TournamentResultResponse> res = svc.getTournamentResults(UUID.randomUUID(), Pageable.unpaged());
 
         assertEquals(1, res.getTotalElements());
@@ -69,5 +79,15 @@ public class TournamentApplicationServiceTest {
         assertEquals("ACE", tr.getPlayerTag());
         assertEquals(1, tr.getPlacement());
         assertEquals(10, tr.getPoints());
+    }
+
+    @Test
+    void getTournamentResults_empty_page_returns_no_elements() {
+        ResultRepository rrepo = Mockito.mock(ResultRepository.class);
+        when(rrepo.findByTournamentId(any(UUID.class), any(Pageable.class))).thenReturn(new PageImpl<>(List.of()));
+
+        TournamentApplicationService svc = new TournamentApplicationService(Mockito.mock(TournamentRepository.class), rrepo, new TournamentMapper());
+        Page<TournamentResultResponse> res = svc.getTournamentResults(UUID.randomUUID(), Pageable.unpaged());
+        assertEquals(0, res.getTotalElements());
     }
 }

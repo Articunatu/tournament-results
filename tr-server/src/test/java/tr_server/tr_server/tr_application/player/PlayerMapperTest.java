@@ -7,6 +7,7 @@ import tr_server.tr_server.tr_domain.Result;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 public class PlayerMapperTest {
 
@@ -19,7 +20,8 @@ public class PlayerMapperTest {
         p.setFirstName("A");
         p.setLastName("B");
 
-        PlayerSummary s = PlayerMapper.toSummary(p);
+        PlayerMapper mapper = new PlayerMapper();
+        PlayerSummary s = mapper.toSummary(p);
         assertEquals(id, s.getId());
         assertEquals("TAG", s.getTag());
         assertEquals("A B", s.getFullName());
@@ -35,9 +37,23 @@ public class PlayerMapperTest {
         r.setTournament(t);
         r.setPlacement(2);
 
-        PlayerResultDto dto = PlayerMapper.toPlayerResultDto(r);
+        PlayerMapper mapper = new PlayerMapper();
+        PlayerResultDto dto = mapper.toPlayerResultDto(r);
         assertEquals(tid, dto.getTournamentId());
         assertEquals("Tourn", dto.getTournamentName());
         assertEquals(2, dto.getPlacement());
+    }
+
+    @Test
+    void toPlayerResultDto_handles_null_tournament() {
+        Result r = new Result();
+        r.setTournament(null);
+        r.setPlacement(5);
+
+        PlayerMapper mapper = new PlayerMapper();
+        PlayerResultDto dto = mapper.toPlayerResultDto(r);
+        assertNull(dto.getTournamentId());
+        assertNull(dto.getTournamentName());
+        assertEquals(5, dto.getPlacement());
     }
 }

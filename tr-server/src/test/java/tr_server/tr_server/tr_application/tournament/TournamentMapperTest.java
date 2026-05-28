@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 public class TournamentMapperTest {
 
@@ -20,7 +21,8 @@ public class TournamentMapperTest {
         t.setName("Cup");
         t.setDate(LocalDate.of(2025,1,1));
 
-        TournamentSummary s = TournamentMapper.toSummary(t);
+        TournamentMapper mapper = new TournamentMapper();
+        TournamentSummary s = mapper.toSummary(t);
         assertEquals(id, s.getId());
         assertEquals("Cup", s.getName());
         assertEquals(LocalDate.of(2025,1,1), s.getDate());
@@ -38,10 +40,26 @@ public class TournamentMapperTest {
         r.setPlacement(1);
         r.setPoints(12);
 
-        TournamentResultResponse tr = TournamentMapper.toTournamentResultResponse(r);
+        TournamentMapper mapper = new TournamentMapper();
+        TournamentResultResponse tr = mapper.toTournamentResultResponse(r);
         assertEquals(pid, tr.getPlayerId());
         assertEquals("PRO", tr.getPlayerTag());
         assertEquals(1, tr.getPlacement());
         assertEquals(12, tr.getPoints());
+    }
+
+    @Test
+    void toTournamentResultResponse_handles_null_player() {
+        Result r = new Result();
+        r.setPlayer(null);
+        r.setPlacement(4);
+        r.setPoints(3);
+
+        TournamentMapper mapper = new TournamentMapper();
+        TournamentResultResponse tr = mapper.toTournamentResultResponse(r);
+        assertNull(tr.getPlayerId());
+        assertNull(tr.getPlayerTag());
+        assertEquals(4, tr.getPlacement());
+        assertEquals(3, tr.getPoints());
     }
 }

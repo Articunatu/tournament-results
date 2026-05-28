@@ -37,7 +37,7 @@ public class PlayerResultsApplicationServiceTest {
         Page<Result> page = new PageImpl<>(List.of(r));
         when(repo.findByPlayerId(any(UUID.class), any(Pageable.class))).thenReturn(page);
 
-        PlayerResultsApplicationService svc = new PlayerResultsApplicationService(repo);
+        PlayerResultsApplicationService svc = new PlayerResultsApplicationService(repo, new PlayerMapper());
         Page<PlayerResultDto> res = svc.getPlayerResults(UUID.randomUUID(), Pageable.unpaged());
 
         assertEquals(1, res.getTotalElements());
@@ -45,5 +45,15 @@ public class PlayerResultsApplicationServiceTest {
         assertEquals(tid, dto.getTournamentId());
         assertEquals("Spring Open", dto.getTournamentName());
         assertEquals(3, dto.getPlacement());
+    }
+
+    @Test
+    void getPlayerResults_empty_page_returns_no_elements() {
+        ResultRepository repo = Mockito.mock(ResultRepository.class);
+        when(repo.findByPlayerId(any(UUID.class), any(Pageable.class))).thenReturn(new PageImpl<>(List.of()));
+
+        PlayerResultsApplicationService svc = new PlayerResultsApplicationService(repo, new PlayerMapper());
+        Page<PlayerResultDto> res = svc.getPlayerResults(UUID.randomUUID(), Pageable.unpaged());
+        assertEquals(0, res.getTotalElements());
     }
 }

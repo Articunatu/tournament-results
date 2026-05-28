@@ -1,14 +1,16 @@
 package tr_server.tr_server.tr_application.tournament;
 
+import org.springframework.stereotype.Component;
 import tr_server.tr_server.tr_domain.Tournament;
 import tr_server.tr_server.tr_domain.Result;
 
+@Component
 public class TournamentMapper {
-    public static TournamentSummary toSummary(Tournament t) {
+    public TournamentSummary toSummary(Tournament t) {
         return new TournamentSummary(t.getId(), t.getName(), t.getDate(), t.getType() != null ? t.getType().name() : null);
     }
 
-    public static TournamentResultResponse toTournamentResultResponse(Result r) {
+    public TournamentResultResponse toTournamentResultResponse(Result r) {
         return new TournamentResultResponse(
                 r.getPlayer() != null ? r.getPlayer().getId() : null,
                 r.getPlayer() != null ? r.getPlayer().getTag() : null,
