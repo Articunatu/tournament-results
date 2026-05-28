@@ -1,4 +1,4 @@
-package tr_server.tr_server.tr_api;
+package tr_server.tr_server.tr_webapi;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tr_server.tr_server.tr_persistence.PlayerRepository;
-import tr_server.tr_server.tr_api.dto.PlayerSummary;
+import tr_server.tr_server.tr_application.player.PlayerSummary;
 import tr_server.tr_server.tr_domain.Player;
 
 @RestController
@@ -20,23 +20,19 @@ import tr_server.tr_server.tr_domain.Player;
 @CrossOrigin(origins = "http://localhost:4200")
 public class PlayerController {
 
-    private final PlayerRepository repository;
+    private final tr_server.tr_server.tr_application.player.PlayerApplicationService service;
 
-    @Autowired
-    public PlayerController(PlayerRepository repository) {
-        this.repository = repository;
+    public PlayerController(tr_server.tr_server.tr_application.player.PlayerApplicationService service) {
+        this.service = service;
     }
 
     @GetMapping
     public Page<PlayerSummary> list(Pageable pageable) {
-        Page<Player> page = repository.findAll(pageable);
-        return page.map(p -> new PlayerSummary(p.getId(), p.getTag(), p.getFullName(), p.getTotalPoints()));
+        return service.list(pageable);
     }
 
     @GetMapping("/{id}")
     public PlayerSummary get(@PathVariable UUID id) {
-        Player p = repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Player not found"));
-        return new PlayerSummary(p.getId(), p.getTag(), p.getFullName(), p.getTotalPoints());
+        return service.get(id);
     }
 }

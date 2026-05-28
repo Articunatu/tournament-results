@@ -1,12 +1,16 @@
-package tr_server.tr_server.tr_api.dto;
+package tr_server.tr_server.tr_application.tournament;
 
+import java.time.LocalDate;
 import java.util.UUID;
 
 public class TournamentResultResponse {
+    private UUID id;
     private UUID playerId;
     private String playerTag;
+    private String playerName;
     private int placement;
     private int points;
+    private LocalDate tournamentDate;
 
     public TournamentResultResponse() {}
 
@@ -17,15 +21,24 @@ public class TournamentResultResponse {
         this.points = points;
     }
 
+    public UUID getId() { return id; }
+    public void setId(UUID id) { this.id = id; }
+
     public UUID getPlayerId() { return playerId; }
     public void setPlayerId(UUID playerId) { this.playerId = playerId; }
 
     public String getPlayerTag() { return playerTag; }
     public void setPlayerTag(String playerTag) { this.playerTag = playerTag; }
 
+    public String getPlayerName() { return playerName; }
+    public void setPlayerName(String playerName) { this.playerName = playerName; }
+
     public int getPlacement() { return placement; }
     public void setPlacement(int placement) { this.placement = placement; }
 
     public int getPoints() { return points; }
     public void setPoints(int points) { this.points = points; }
+
+    public LocalDate getTournamentDate() { return tournamentDate; }
+    public void setTournamentDate(LocalDate tournamentDate) { this.tournamentDate = tournamentDate; }
 }

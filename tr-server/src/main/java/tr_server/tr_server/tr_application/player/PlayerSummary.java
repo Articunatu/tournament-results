@@ -1,4 +1,4 @@
-package tr_server.tr_server.tr_api.dto;
+package tr_server.tr_server.tr_application.player;
 
 import java.util.UUID;
 
