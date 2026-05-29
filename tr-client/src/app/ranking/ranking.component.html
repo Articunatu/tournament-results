@@ -1,3 +1,28 @@
+<div class="p-4">
+  <div class="mb-3">
+    <label>Start</label>
+    <input type="date" [(ngModel)]="startDate" />
+    <label>End</label>
+    <input type="date" [(ngModel)]="endDate" />
+  </div>
+
+  <p-table [value]="players" [lazy]="true" (onLazyLoad)="loadPlayers($event)" [paginator]="true" [rows]="10" [totalRecords]="totalRecords" [loading]="loading" [rowsPerPageOptions]="[10,25,50]">
+    <ng-template pTemplate="header">
+      <tr>
+        <th pSortableColumn="tag">Tag <p-sortIcon field="tag"></p-sortIcon></th>
+        <th pSortableColumn="fullName">Name <p-sortIcon field="fullName"></p-sortIcon></th>
+        <th pSortableColumn="points">Points <p-sortIcon field="points"></p-sortIcon></th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-row>
+      <tr>
+        <td>{{row.tag}}</td>
+        <td>{{row.fullName}}</td>
+        <td>{{row.points}}</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
 <div class="w-full overflow-x-auto">
 	<p-table
 		[value]="players"

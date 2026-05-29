@@ -29,6 +29,11 @@ public class TournamentApplicationService {
         return page.map(tournamentMapper::toSummary);
     }
 
+    public Page<TournamentSummary> listByPeriod(java.time.LocalDate start, java.time.LocalDate end, Pageable pageable) {
+        Page<Tournament> page = tournamentRepository.findByDateBetween(start, end, pageable);
+        return page.map(tournamentMapper::toSummary);
+    }
+
     public TournamentSummary get(UUID id) {
         Tournament t = tournamentRepository.findById(id).orElseThrow();
         return tournamentMapper.toSummary(t);

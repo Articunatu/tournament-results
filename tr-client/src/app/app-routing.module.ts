@@ -8,6 +8,7 @@ import { TournamentDetailComponent } from './tournaments/tournament-detail.compo
 
 const routes: Routes = [
   { path: '', component: RankingComponent },
+  { path: 'ranking/matrix', component: RankingMatrixComponent },
   { path: 'players', component: PlayerListComponent },
   { path: 'players/:id', component: PlayerDetailComponent },
   { path: 'tournaments', component: TournamentListComponent },

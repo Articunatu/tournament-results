@@ -31,7 +31,14 @@ public class TournamentController {
     }
 
     @GetMapping
-    public Page<TournamentSummary> list(Pageable pageable) {
+    public Page<TournamentSummary> list(@org.springframework.web.bind.annotation.RequestParam(value = "start", required = false) String start,
+                                        @org.springframework.web.bind.annotation.RequestParam(value = "end", required = false) String end,
+                                        Pageable pageable) {
+        if (start != null && end != null) {
+            java.time.LocalDate s = java.time.LocalDate.parse(start);
+            java.time.LocalDate e = java.time.LocalDate.parse(end);
+            return service.listByPeriod(s, e, pageable);
+        }
         return service.list(pageable);
     }
 
