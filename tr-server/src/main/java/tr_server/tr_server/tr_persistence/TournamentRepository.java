@@ -9,6 +9,5 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 public interface TournamentRepository extends JpaRepository<Tournament, UUID> {
-	Page<Tournament> findByDateBetween(LocalDate start, LocalDate end, Pageable pageable);
-
+    Page<Tournament> findByDateBetween(LocalDate start, LocalDate end, Pageable pageable);
 }

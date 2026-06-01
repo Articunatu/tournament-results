@@ -45,7 +45,7 @@ public class RankingMatrixServiceSortingTest {
         when(rrepo.findPlayerPointsGroupedByPlayerOrderByTagDesc(any(LocalDate.class), any(LocalDate.class), any(Pageable.class))).thenReturn(emptyAgg);
 
         // stub results fetch
-        when(rrepo.findByTournamentIdIn(any())).thenReturn(List.of());
+        when(rrepo.findByTournament_IdIn(any())).thenReturn(List.of());
     }
 
     @Test

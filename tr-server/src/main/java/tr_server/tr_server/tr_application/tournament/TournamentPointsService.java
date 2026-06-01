@@ -18,7 +18,7 @@ public class TournamentPointsService {
 
     @Transactional
     public void recomputePointsForTournament(UUID tournamentId) {
-        List<Result> results = resultRepository.findAllByTournamentId(tournamentId);
+        List<Result> results = resultRepository.findAllByTournament_Id(tournamentId);
         for (Result r : results) {
             r.updatePoints();
         }

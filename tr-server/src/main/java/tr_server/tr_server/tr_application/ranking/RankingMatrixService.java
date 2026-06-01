@@ -32,10 +32,6 @@ public class RankingMatrixService {
         // get paged players with total points across full period (support sorting)
         Page<Object[]> playersSums;
         // default sort: total points desc
-        String sortKey = playerPageable.getSort().isSorted() ? playerPageable.getSort().toString() : "";
-        // We can't rely on Sort param mapping for the aggregation; instead controller will pass playerSort via playerPageable sort property as 'totalPoints' or 'tag'
-        Optional<String> opt = playerPageable.getSort().iterator().hasNext() ? Optional.of(playerPageable.getSort().iterator().next().toString()) : Optional.empty();
-        // But simpler: caller will pass a marker via pageable.sort's property name; we'll inspect first order property
         String firstSortProperty = null;
         org.springframework.data.domain.Sort sort = playerPageable.getSort();
         if (sort.isSorted()) {
@@ -63,7 +59,7 @@ public class RankingMatrixService {
         // build per-tournament map using a single query for all tournaments on the page
         List<Tournament> tournaments = tournamentsPage.getContent();
         List<UUID> tournamentIds = tournaments.stream().map(Tournament::getId).collect(Collectors.toList());
-        List<Result> allResultsForTournaments = tournamentIds.isEmpty() ? Collections.emptyList() : resultRepository.findByTournamentIdIn(tournamentIds);
+        List<Result> allResultsForTournaments = tournamentIds.isEmpty() ? Collections.emptyList() : resultRepository.findByTournament_IdIn(tournamentIds);
 
         Map<UUID, Map<UUID, Integer>> tournamentToPlayerPoints = new HashMap<>();
         for (UUID tid : tournamentIds) {

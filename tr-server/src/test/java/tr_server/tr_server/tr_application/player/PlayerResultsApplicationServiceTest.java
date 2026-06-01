@@ -35,7 +35,7 @@ public class PlayerResultsApplicationServiceTest {
         r.setPoints(7);
 
         Page<Result> page = new PageImpl<>(List.of(r));
-        when(repo.findByPlayerId(any(UUID.class), any(Pageable.class))).thenReturn(page);
+        when(repo.findByPlayer_Id(any(UUID.class), any(Pageable.class))).thenReturn(page);
 
         PlayerResultsApplicationService svc = new PlayerResultsApplicationService(repo, new PlayerMapper());
         Page<PlayerResultDto> res = svc.getPlayerResults(UUID.randomUUID(), Pageable.unpaged());
@@ -50,7 +50,7 @@ public class PlayerResultsApplicationServiceTest {
     @Test
     void getPlayerResults_empty_page_returns_no_elements() {
         ResultRepository repo = Mockito.mock(ResultRepository.class);
-        when(repo.findByPlayerId(any(UUID.class), any(Pageable.class))).thenReturn(new PageImpl<>(List.of()));
+        when(repo.findByPlayer_Id(any(UUID.class), any(Pageable.class))).thenReturn(new PageImpl<>(List.of()));
 
         PlayerResultsApplicationService svc = new PlayerResultsApplicationService(repo, new PlayerMapper());
         Page<PlayerResultDto> res = svc.getPlayerResults(UUID.randomUUID(), Pageable.unpaged());

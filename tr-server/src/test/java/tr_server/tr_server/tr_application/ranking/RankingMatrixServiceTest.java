@@ -49,7 +49,7 @@ public class RankingMatrixServiceTest {
         Result r21 = new Result(); r21.setTournament(t1); r21.setPlayer(new tr_server.tr_server.tr_domain.Player()); r21.getPlayer().setId(pid2); r21.setPoints(7);
         Result r22 = new Result(); r22.setTournament(t2); r22.setPlayer(new tr_server.tr_server.tr_domain.Player()); r22.getPlayer().setId(pid2); r22.setPoints(3);
         List<Result> allResults = List.of(r11, r12, r21, r22);
-        when(rrepo.findByTournamentIdIn(List.of(tid1, tid2))).thenReturn(allResults);
+        when(rrepo.findByTournament_IdIn(List.of(tid1, tid2))).thenReturn(allResults);
 
         RankingMatrixService svc = new RankingMatrixService(trepo, rrepo, tmapper);
 
