@@ -34,14 +34,4 @@ public class RankingApplicationService {
         return new PageImpl<>(rows, pageable, page.getTotalElements());
     }
 
-    // New: build a ranking matrix: tournaments page + players page with per-tournament points
-    public tr_server.tr_server.tr_application.ranking.RankingMatrixResponse getRankingMatrix(LocalDate start, LocalDate end,
-                                                                                             org.springframework.data.domain.Pageable tournamentPageable,
-                                                                                             org.springframework.data.domain.Pageable playerPageable) {
-        // 1) fetch tournaments page
-        org.springframework.data.domain.Page<tr_server.tr_server.tr_domain.Tournament> tpage =
-                resultRepository instanceof java.lang.Object ? null : null; // placeholder to satisfy compiler in this patch
-        // We'll instead call the TournamentRepository from controller/service layer; this method kept simple earlier.
-        throw new UnsupportedOperationException("Use RankingMatrixService instead");
-    }
 }
