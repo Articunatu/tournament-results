@@ -7,7 +7,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import tr_server.tr_server.tr_domain.Result;
 import tr_server.tr_server.tr_domain.Tournament;
-import tr_server.tr_server.tr_persistence.ResultRepository;
+import tr_server.tr_server.tr_application.repository.ResultRepository;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -35,7 +35,7 @@ public class PlayerResultsApplicationServiceTest {
         r.setPoints(7);
 
         Page<Result> page = new PageImpl<>(List.of(r));
-        when(repo.findByPlayer_Id(any(UUID.class), any(Pageable.class))).thenReturn(page);
+        when(repo.findByPlayerId(any(UUID.class), any(Pageable.class))).thenReturn(page);
 
         PlayerResultsApplicationService svc = new PlayerResultsApplicationService(repo, new PlayerMapper());
         Page<PlayerResultDto> res = svc.getPlayerResults(UUID.randomUUID(), Pageable.unpaged());
@@ -50,7 +50,7 @@ public class PlayerResultsApplicationServiceTest {
     @Test
     void getPlayerResults_empty_page_returns_no_elements() {
         ResultRepository repo = Mockito.mock(ResultRepository.class);
-        when(repo.findByPlayer_Id(any(UUID.class), any(Pageable.class))).thenReturn(new PageImpl<>(List.of()));
+        when(repo.findByPlayerId(any(UUID.class), any(Pageable.class))).thenReturn(new PageImpl<>(List.of()));
 
         PlayerResultsApplicationService svc = new PlayerResultsApplicationService(repo, new PlayerMapper());
         Page<PlayerResultDto> res = svc.getPlayerResults(UUID.randomUUID(), Pageable.unpaged());

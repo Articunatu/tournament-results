@@ -4,10 +4,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import tr_server.tr_server.tr_application.repository.PlayerPointsSummary;
+import tr_server.tr_server.tr_application.repository.ResultRepository;
+import tr_server.tr_server.tr_application.repository.TournamentRepository;
 import tr_server.tr_server.tr_domain.Result;
 import tr_server.tr_server.tr_domain.Tournament;
-import tr_server.tr_server.tr_persistence.ResultRepository;
-import tr_server.tr_server.tr_persistence.TournamentRepository;
 import tr_server.tr_server.tr_application.tournament.TournamentMapper;
 
 import java.time.LocalDate;
@@ -30,7 +31,7 @@ public class RankingMatrixService {
         Page<Tournament> tournamentsPage = tournamentRepository.findByDateBetween(start, end, tournamentPageable);
 
         // get paged players with total points across full period (support sorting)
-        Page<Object[]> playersSums;
+        Page<PlayerPointsSummary> playersSums;
         // default sort: total points desc
         String firstSortProperty = null;
         org.springframework.data.domain.Sort sort = playerPageable.getSort();
@@ -39,9 +40,9 @@ public class RankingMatrixService {
             org.springframework.data.domain.Sort.Direction dir = sort.stream().findFirst().map(org.springframework.data.domain.Sort.Order::getDirection).orElse(org.springframework.data.domain.Sort.Direction.DESC);
             if ("totalPoints".equals(firstSortProperty)) {
                 if (dir == org.springframework.data.domain.Sort.Direction.DESC) {
-                    playersSums = resultRepository.findPlayerPointsGroupedByPlayerOrderBySumDesc(start, end, playerPageable);
+                    playersSums = resultRepository.findPlayerPointsGroupedByPlayerOrderByTotalPointsDesc(start, end, playerPageable);
                 } else {
-                    playersSums = resultRepository.findPlayerPointsGroupedByPlayerOrderBySumAsc(start, end, playerPageable);
+                    playersSums = resultRepository.findPlayerPointsGroupedByPlayerOrderByTotalPointsAsc(start, end, playerPageable);
                 }
             } else if ("tag".equals(firstSortProperty)) {
                 if (dir == org.springframework.data.domain.Sort.Direction.DESC) {
@@ -53,13 +54,13 @@ public class RankingMatrixService {
                 playersSums = resultRepository.findPlayerPointsGroupedByPlayer(start, end, playerPageable);
             }
         } else {
-            playersSums = resultRepository.findPlayerPointsGroupedByPlayerOrderBySumDesc(start, end, playerPageable);
+            playersSums = resultRepository.findPlayerPointsGroupedByPlayerOrderByTotalPointsDesc(start, end, playerPageable);
         }
 
         // build per-tournament map using a single query for all tournaments on the page
         List<Tournament> tournaments = tournamentsPage.getContent();
         List<UUID> tournamentIds = tournaments.stream().map(Tournament::getId).collect(Collectors.toList());
-        List<Result> allResultsForTournaments = tournamentIds.isEmpty() ? Collections.emptyList() : resultRepository.findByTournament_IdIn(tournamentIds);
+        List<Result> allResultsForTournaments = tournamentIds.isEmpty() ? Collections.emptyList() : resultRepository.findByTournamentIds(tournamentIds);
 
         Map<UUID, Map<UUID, Integer>> tournamentToPlayerPoints = new HashMap<>();
         for (UUID tid : tournamentIds) {
@@ -78,15 +79,11 @@ public class RankingMatrixService {
                 .collect(Collectors.toList());
 
         // build player rows aligned with tournaments list
-        List<PlayerMatrixRow> playerRows = playersSums.getContent().stream().map(row -> {
-            UUID playerId = (UUID) row[0];
-            String tag = (String) row[1];
-            String firstName = (String) row[2];
-            String lastName = (String) row[3];
-            Number sum = (Number) row[4];
-            String fullName = ((firstName != null ? firstName : "") + " " + (lastName != null ? lastName : "")).trim();
-            List<Integer> pts = perTournamentMaps.stream().map(m -> m.getOrDefault(playerId, 0)).collect(Collectors.toList());
-            return new PlayerMatrixRow(playerId, tag, fullName, sum != null ? sum.intValue() : 0, pts);
+        List<PlayerMatrixRow> playerRows = playersSums.getContent().stream().map(summary -> {
+            String fullName = ((summary.firstName() != null ? summary.firstName() : "") + " "
+                    + (summary.lastName() != null ? summary.lastName() : "")).trim();
+            List<Integer> pts = perTournamentMaps.stream().map(m -> m.getOrDefault(summary.playerId(), 0)).collect(Collectors.toList());
+            return new PlayerMatrixRow(summary.playerId(), summary.tag(), fullName, summary.totalPoints(), pts);
         }).collect(Collectors.toList());
 
         Page<PlayerMatrixRow> playersPage = new PageImpl<>(playerRows, playerPageable, playersSums.getTotalElements());

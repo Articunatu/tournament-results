@@ -8,8 +8,8 @@ import org.springframework.data.domain.Pageable;
 import tr_server.tr_server.tr_domain.Result;
 import tr_server.tr_server.tr_domain.Player;
 import tr_server.tr_server.tr_domain.Tournament;
-import tr_server.tr_server.tr_persistence.ResultRepository;
-import tr_server.tr_server.tr_persistence.TournamentRepository;
+import tr_server.tr_server.tr_application.repository.ResultRepository;
+import tr_server.tr_server.tr_application.repository.TournamentRepository;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -68,7 +68,7 @@ public class TournamentApplicationServiceTest {
         r.setPoints(10);
 
         Page<Result> page = new PageImpl<>(List.of(r));
-        when(rrepo.findByTournament_Id(any(UUID.class), any(Pageable.class))).thenReturn(page);
+        when(rrepo.findByTournamentId(any(UUID.class), any(Pageable.class))).thenReturn(page);
 
         TournamentApplicationService svc = new TournamentApplicationService(Mockito.mock(TournamentRepository.class), rrepo, new TournamentMapper());
         Page<TournamentResultResponse> res = svc.getTournamentResults(UUID.randomUUID(), Pageable.unpaged());
@@ -84,7 +84,7 @@ public class TournamentApplicationServiceTest {
     @Test
     void getTournamentResults_empty_page_returns_no_elements() {
         ResultRepository rrepo = Mockito.mock(ResultRepository.class);
-        when(rrepo.findByTournament_Id(any(UUID.class), any(Pageable.class))).thenReturn(new PageImpl<>(List.of()));
+        when(rrepo.findByTournamentId(any(UUID.class), any(Pageable.class))).thenReturn(new PageImpl<>(List.of()));
 
         TournamentApplicationService svc = new TournamentApplicationService(Mockito.mock(TournamentRepository.class), rrepo, new TournamentMapper());
         Page<TournamentResultResponse> res = svc.getTournamentResults(UUID.randomUUID(), Pageable.unpaged());

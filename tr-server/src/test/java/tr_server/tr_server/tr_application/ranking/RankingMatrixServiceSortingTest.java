@@ -8,10 +8,11 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import tr_server.tr_server.tr_application.repository.PlayerPointsSummary;
+import tr_server.tr_server.tr_application.repository.ResultRepository;
+import tr_server.tr_server.tr_application.repository.TournamentRepository;
 import tr_server.tr_server.tr_domain.Result;
 import tr_server.tr_server.tr_domain.Tournament;
-import tr_server.tr_server.tr_persistence.ResultRepository;
-import tr_server.tr_server.tr_persistence.TournamentRepository;
 import tr_server.tr_server.tr_application.tournament.TournamentMapper;
 
 import java.time.LocalDate;
@@ -37,15 +38,15 @@ public class RankingMatrixServiceSortingTest {
         when(trepo.findByDateBetween(any(LocalDate.class), any(LocalDate.class), any(Pageable.class))).thenReturn(tpage);
 
         // stub all aggregation variants to return empty page (so method doesn't NPE)
-        Page<Object[]> emptyAgg = new PageImpl<>(List.of(), PageRequest.of(0,20), 0);
+        Page<PlayerPointsSummary> emptyAgg = new PageImpl<>(List.of(), PageRequest.of(0,20), 0);
         when(rrepo.findPlayerPointsGroupedByPlayer(any(LocalDate.class), any(LocalDate.class), any(Pageable.class))).thenReturn(emptyAgg);
-        when(rrepo.findPlayerPointsGroupedByPlayerOrderBySumDesc(any(LocalDate.class), any(LocalDate.class), any(Pageable.class))).thenReturn(emptyAgg);
-        when(rrepo.findPlayerPointsGroupedByPlayerOrderBySumAsc(any(LocalDate.class), any(LocalDate.class), any(Pageable.class))).thenReturn(emptyAgg);
+        when(rrepo.findPlayerPointsGroupedByPlayerOrderByTotalPointsDesc(any(LocalDate.class), any(LocalDate.class), any(Pageable.class))).thenReturn(emptyAgg);
+        when(rrepo.findPlayerPointsGroupedByPlayerOrderByTotalPointsAsc(any(LocalDate.class), any(LocalDate.class), any(Pageable.class))).thenReturn(emptyAgg);
         when(rrepo.findPlayerPointsGroupedByPlayerOrderByTagAsc(any(LocalDate.class), any(LocalDate.class), any(Pageable.class))).thenReturn(emptyAgg);
         when(rrepo.findPlayerPointsGroupedByPlayerOrderByTagDesc(any(LocalDate.class), any(LocalDate.class), any(Pageable.class))).thenReturn(emptyAgg);
 
         // stub results fetch
-        when(rrepo.findByTournament_IdIn(any())).thenReturn(List.of());
+        when(rrepo.findByTournamentIds(any())).thenReturn(List.of());
     }
 
     @Test
@@ -58,7 +59,7 @@ public class RankingMatrixServiceSortingTest {
 
         svc.getMatrix(LocalDate.of(2024,1,1), LocalDate.of(2024,12,31), tPage, pPage);
 
-        verify(rrepo, times(1)).findPlayerPointsGroupedByPlayerOrderBySumDesc(any(LocalDate.class), any(LocalDate.class), any(Pageable.class));
+        verify(rrepo, times(1)).findPlayerPointsGroupedByPlayerOrderByTotalPointsDesc(any(LocalDate.class), any(LocalDate.class), any(Pageable.class));
     }
 
     @Test
@@ -71,7 +72,7 @@ public class RankingMatrixServiceSortingTest {
 
         svc.getMatrix(LocalDate.of(2024,1,1), LocalDate.of(2024,12,31), tPage, pPage);
 
-        verify(rrepo, times(1)).findPlayerPointsGroupedByPlayerOrderBySumAsc(any(LocalDate.class), any(LocalDate.class), any(Pageable.class));
+        verify(rrepo, times(1)).findPlayerPointsGroupedByPlayerOrderByTotalPointsAsc(any(LocalDate.class), any(LocalDate.class), any(Pageable.class));
     }
 
     @Test

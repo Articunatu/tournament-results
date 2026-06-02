@@ -5,10 +5,11 @@ import org.mockito.Mockito;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
+import tr_server.tr_server.tr_application.repository.PlayerPointsSummary;
+import tr_server.tr_server.tr_application.repository.ResultRepository;
+import tr_server.tr_server.tr_application.repository.TournamentRepository;
 import tr_server.tr_server.tr_domain.Result;
 import tr_server.tr_server.tr_domain.Tournament;
-import tr_server.tr_server.tr_persistence.ResultRepository;
-import tr_server.tr_server.tr_persistence.TournamentRepository;
 import tr_server.tr_server.tr_application.tournament.TournamentMapper;
 
 import java.time.LocalDate;
@@ -38,9 +39,9 @@ public class RankingMatrixServiceTest {
         // players sums aggregation: [playerId, tag, firstName, lastName, sum]
         UUID pid1 = UUID.randomUUID();
         UUID pid2 = UUID.randomUUID();
-        Object[] p1 = new Object[] { pid1, "TAG1", "First1", "Last1", Integer.valueOf(15) };
-        Object[] p2 = new Object[] { pid2, "TAG2", "First2", "Last2", Integer.valueOf(10) };
-        Page<Object[]> playerSumsPage = new PageImpl<>(List.of(p1, p2), PageRequest.of(0,20), 2);
+        PlayerPointsSummary p1 = new PlayerPointsSummary(pid1, "TAG1", "First1", "Last1", 15);
+        PlayerPointsSummary p2 = new PlayerPointsSummary(pid2, "TAG2", "First2", "Last2", 10);
+        Page<PlayerPointsSummary> playerSumsPage = new PageImpl<>(List.of(p1, p2), PageRequest.of(0,20), 2);
         when(rrepo.findPlayerPointsGroupedByPlayer(any(LocalDate.class), any(LocalDate.class), any(PageRequest.class))).thenReturn(playerSumsPage);
 
         // results for tournaments (single query)
@@ -49,7 +50,7 @@ public class RankingMatrixServiceTest {
         Result r21 = new Result(); r21.setTournament(t1); r21.setPlayer(new tr_server.tr_server.tr_domain.Player()); r21.getPlayer().setId(pid2); r21.setPoints(7);
         Result r22 = new Result(); r22.setTournament(t2); r22.setPlayer(new tr_server.tr_server.tr_domain.Player()); r22.getPlayer().setId(pid2); r22.setPoints(3);
         List<Result> allResults = List.of(r11, r12, r21, r22);
-        when(rrepo.findByTournament_IdIn(List.of(tid1, tid2))).thenReturn(allResults);
+        when(rrepo.findByTournamentIds(List.of(tid1, tid2))).thenReturn(allResults);
 
         RankingMatrixService svc = new RankingMatrixService(trepo, rrepo, tmapper);
 

@@ -2,7 +2,7 @@ package tr_server.tr_server.tr_application.tournament;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import tr_server.tr_server.tr_persistence.ResultRepository;
+import tr_server.tr_server.tr_application.repository.ResultRepository;
 import tr_server.tr_server.tr_domain.Result;
 
 import java.util.List;
@@ -18,7 +18,7 @@ public class TournamentPointsService {
 
     @Transactional
     public void recomputePointsForTournament(UUID tournamentId) {
-        List<Result> results = resultRepository.findAllByTournament_Id(tournamentId);
+        List<Result> results = resultRepository.findAllByTournamentId(tournamentId);
         for (Result r : results) {
             r.updatePoints();
         }
