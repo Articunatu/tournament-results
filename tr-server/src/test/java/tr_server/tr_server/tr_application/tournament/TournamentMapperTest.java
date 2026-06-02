@@ -1,6 +1,10 @@
 package tr_server.tr_server.tr_application.tournament;
 
 import org.junit.jupiter.api.Test;
+
+import tr_server.tr_server.tr_application.tournament.extensions.TournamentMapper;
+import tr_server.tr_server.tr_application.tournament.models.TournamentResultResponse;
+import tr_server.tr_server.tr_application.tournament.models.TournamentSummary;
 import tr_server.tr_server.tr_domain.Player;
 import tr_server.tr_server.tr_domain.Result;
 import tr_server.tr_server.tr_domain.Tournament;

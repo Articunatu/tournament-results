@@ -2,7 +2,8 @@ package tr_server.tr_server.tr_application.tournament;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import tr_server.tr_server.tr_application.repository.ResultRepository;
+
+import tr_server.tr_server.tr_application.shared.ResultRepository;
 import tr_server.tr_server.tr_domain.Result;
 
 import java.util.List;

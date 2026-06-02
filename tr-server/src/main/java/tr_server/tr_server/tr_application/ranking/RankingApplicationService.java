@@ -4,8 +4,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import tr_server.tr_server.tr_application.repository.PlayerPointsSummary;
-import tr_server.tr_server.tr_application.repository.ResultRepository;
+
+import tr_server.tr_server.tr_application.ranking.models.PlayerRankingRow;
+import tr_server.tr_server.tr_application.shared.PlayerPointsSummary;
+import tr_server.tr_server.tr_application.shared.ResultRepository;
 
 import java.time.LocalDate;
 import java.util.List;

@@ -1,6 +1,10 @@
 package tr_server.tr_server.tr_application.player;
 
 import org.junit.jupiter.api.Test;
+
+import tr_server.tr_server.tr_application.player.extensions.PlayerMapper;
+import tr_server.tr_server.tr_application.player.models.PlayerResultDto;
+import tr_server.tr_server.tr_application.player.models.PlayerSummary;
 import tr_server.tr_server.tr_domain.Player;
 import tr_server.tr_server.tr_domain.Result;
 

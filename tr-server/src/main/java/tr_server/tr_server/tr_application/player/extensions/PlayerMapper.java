@@ -1,6 +1,9 @@
-package tr_server.tr_server.tr_application.player;
+package tr_server.tr_server.tr_application.player.extensions;
 
 import org.springframework.stereotype.Component;
+
+import tr_server.tr_server.tr_application.player.models.PlayerResultDto;
+import tr_server.tr_server.tr_application.player.models.PlayerSummary;
 import tr_server.tr_server.tr_domain.Player;
 import tr_server.tr_server.tr_domain.Result;
 

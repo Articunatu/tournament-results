@@ -1,7 +1,8 @@
-package tr_server.tr_server.tr_application.ranking;
+package tr_server.tr_server.tr_application.ranking.models;
 
 import org.springframework.data.domain.Page;
-import tr_server.tr_server.tr_application.tournament.TournamentSummary;
+
+import tr_server.tr_server.tr_application.tournament.models.TournamentSummary;
 
 public class RankingMatrixResponse {
     private Page<TournamentSummary> tournaments;

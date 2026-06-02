@@ -1,4 +1,4 @@
-package tr_server.tr_server.tr_application.player;
+package tr_server.tr_server.tr_application.player.models;
 
 import java.util.UUID;
 

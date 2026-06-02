@@ -8,8 +8,10 @@ import org.springframework.data.domain.Pageable;
 import tr_server.tr_server.tr_domain.Result;
 import tr_server.tr_server.tr_domain.Player;
 import tr_server.tr_server.tr_domain.Tournament;
-import tr_server.tr_server.tr_application.repository.ResultRepository;
-import tr_server.tr_server.tr_application.repository.TournamentRepository;
+import tr_server.tr_server.tr_application.shared.ResultRepository;
+import tr_server.tr_server.tr_application.tournament.extensions.TournamentMapper;
+import tr_server.tr_server.tr_application.tournament.models.TournamentResultResponse;
+import tr_server.tr_server.tr_application.tournament.models.TournamentSummary;
 
 import java.time.LocalDate;
 import java.util.List;

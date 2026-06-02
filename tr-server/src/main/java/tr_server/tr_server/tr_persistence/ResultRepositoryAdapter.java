@@ -6,8 +6,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-import tr_server.tr_server.tr_application.repository.PlayerPointsSummary;
-import tr_server.tr_server.tr_application.repository.ResultRepository;
+
+import tr_server.tr_server.tr_application.shared.PlayerPointsSummary;
+import tr_server.tr_server.tr_application.shared.ResultRepository;
 import tr_server.tr_server.tr_domain.Result;
 
 import java.time.LocalDate;

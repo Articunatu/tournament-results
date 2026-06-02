@@ -7,8 +7,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.CrossOrigin;
-import tr_server.tr_server.tr_application.tournament.TournamentSummary;
-import tr_server.tr_server.tr_application.tournament.TournamentResultResponse;
+
+import tr_server.tr_server.tr_application.tournament.models.TournamentResultResponse;
+import tr_server.tr_server.tr_application.tournament.models.TournamentSummary;
 
 import java.util.UUID;
 

@@ -8,7 +8,8 @@ import java.util.UUID;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import tr_server.tr_server.tr_application.player.PlayerSummary;
+
+import tr_server.tr_server.tr_application.player.models.PlayerSummary;
 
 @RestController
 @RequestMapping("/api/players")

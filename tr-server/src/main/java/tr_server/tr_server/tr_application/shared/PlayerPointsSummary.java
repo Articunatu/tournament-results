@@ -1,4 +1,4 @@
-package tr_server.tr_server.tr_application.repository;
+package tr_server.tr_server.tr_application.shared;
 
 import java.util.UUID;
 

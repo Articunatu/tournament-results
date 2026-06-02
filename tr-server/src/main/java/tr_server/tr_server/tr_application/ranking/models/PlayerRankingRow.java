@@ -1,4 +1,4 @@
-package tr_server.tr_server.tr_application.ranking;
+package tr_server.tr_server.tr_application.ranking.models;
 
 import java.util.UUID;
 

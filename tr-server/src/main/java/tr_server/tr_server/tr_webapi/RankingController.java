@@ -7,8 +7,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.CrossOrigin;
-import tr_server.tr_server.tr_application.ranking.PlayerRankingRow;
+
 import tr_server.tr_server.tr_application.ranking.RankingApplicationService;
+import tr_server.tr_server.tr_application.ranking.models.PlayerRankingRow;
 
 import java.time.LocalDate;
 
@@ -36,7 +37,7 @@ public class RankingController {
     }
 
     @GetMapping("/matrix")
-    public tr_server.tr_server.tr_application.ranking.RankingMatrixResponse playerRankingMatrix(
+    public tr_server.tr_server.tr_application.ranking.models.RankingMatrixResponse playerRankingMatrix(
             @RequestParam("start") String start,
             @RequestParam("end") String end,
             @RequestParam(value = "tournamentPage", defaultValue = "0") int tournamentPage,

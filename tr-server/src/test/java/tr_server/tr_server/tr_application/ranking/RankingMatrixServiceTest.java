@@ -5,12 +5,15 @@ import org.mockito.Mockito;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
-import tr_server.tr_server.tr_application.repository.PlayerPointsSummary;
-import tr_server.tr_server.tr_application.repository.ResultRepository;
-import tr_server.tr_server.tr_application.repository.TournamentRepository;
+
+import tr_server.tr_server.tr_application.ranking.models.PlayerMatrixRow;
+import tr_server.tr_server.tr_application.ranking.models.RankingMatrixResponse;
+import tr_server.tr_server.tr_application.shared.PlayerPointsSummary;
+import tr_server.tr_server.tr_application.shared.ResultRepository;
+import tr_server.tr_server.tr_application.tournament.TournamentRepository;
+import tr_server.tr_server.tr_application.tournament.extensions.TournamentMapper;
 import tr_server.tr_server.tr_domain.Result;
 import tr_server.tr_server.tr_domain.Tournament;
-import tr_server.tr_server.tr_application.tournament.TournamentMapper;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -56,7 +59,7 @@ public class RankingMatrixServiceTest {
 
         RankingMatrixResponse res = svc.getMatrix(LocalDate.of(2024,1,1), LocalDate.of(2024,12,31), PageRequest.of(0,10), PageRequest.of(0,20));
 
-        Page<tr_server.tr_server.tr_application.tournament.TournamentSummary> tpage = res.getTournaments();
+        Page<tr_server.tr_server.tr_application.tournament.models.TournamentSummary> tpage = res.getTournaments();
         Page<PlayerMatrixRow> ppage = res.getPlayers();
 
         assertEquals(2, tpage.getTotalElements());

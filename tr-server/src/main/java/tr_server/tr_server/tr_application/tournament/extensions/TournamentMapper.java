@@ -1,7 +1,9 @@
-package tr_server.tr_server.tr_application.tournament;
+package tr_server.tr_server.tr_application.tournament.extensions;
 
 import org.springframework.stereotype.Component;
 import tr_server.tr_server.tr_domain.Tournament;
+import tr_server.tr_server.tr_application.tournament.models.TournamentResultResponse;
+import tr_server.tr_server.tr_application.tournament.models.TournamentSummary;
 import tr_server.tr_server.tr_domain.Result;
 
 @Component

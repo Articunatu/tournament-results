@@ -5,7 +5,8 @@ import org.mockito.Mockito;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
-import tr_server.tr_server.tr_application.repository.PlayerPointsSummary;
+
+import tr_server.tr_server.tr_application.shared.PlayerPointsSummary;
 
 import java.time.LocalDate;
 import java.util.List;

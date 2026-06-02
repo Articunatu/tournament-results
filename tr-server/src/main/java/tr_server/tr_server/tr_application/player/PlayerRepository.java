@@ -1,4 +1,4 @@
-package tr_server.tr_server.tr_application.repository;
+package tr_server.tr_server.tr_application.player;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

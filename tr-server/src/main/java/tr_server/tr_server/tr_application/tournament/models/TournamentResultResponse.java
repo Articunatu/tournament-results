@@ -1,4 +1,4 @@
-package tr_server.tr_server.tr_application.tournament;
+package tr_server.tr_server.tr_application.tournament.models;
 
 import java.time.LocalDate;
 import java.util.UUID;
