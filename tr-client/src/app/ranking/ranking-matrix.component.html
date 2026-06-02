@@ -1,53 +1,65 @@
-<div class="p-4">
-  <div class="mb-3">
-    <label>Start</label>
-    <input type="date" [(ngModel)]="startDate" />
-    <label>End</label>
-    <input type="date" [(ngModel)]="endDate" />
-    <label>Tournament Sort</label>
-    <select [(ngModel)]="tournamentSort">
-      <option value="date">Date</option>
-    </select>
-    <select [(ngModel)]="tournamentDir">
-      <option value="asc">Asc</option>
-      <option value="desc">Desc</option>
-    </select>
+<div class="w-full">
+  <p-card header="Ranking matrix" styleClass="mb-4">
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div class="form-field">
+        <label for="matrix-start-date" class="form-label">Start date</label>
+        <input id="matrix-start-date" pInputText type="date" [(ngModel)]="startDate" class="form-control" />
+      </div>
+      <div class="form-field">
+        <label for="matrix-end-date" class="form-label">End date</label>
+        <input id="matrix-end-date" pInputText type="date" [(ngModel)]="endDate" class="form-control" />
+      </div>
+      <div class="form-field">
+        <label for="tournament-sort" class="form-label">Tournament sort</label>
+        <div class="flex gap-2">
+          <select id="tournament-sort" [(ngModel)]="tournamentSort" class="form-control rounded border border-gray-300 px-3 py-2">
+            <option value="date">Date</option>
+          </select>
+          <select [(ngModel)]="tournamentDir" aria-label="Tournament sort direction" class="rounded border border-gray-300 px-3 py-2">
+            <option value="asc">Asc</option>
+            <option value="desc">Desc</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-field">
+        <label for="player-sort" class="form-label">Player sort</label>
+        <div class="flex gap-2">
+          <select id="player-sort" [(ngModel)]="playerSort" class="form-control rounded border border-gray-300 px-3 py-2">
+            <option value="totalPoints">Total Points</option>
+            <option value="tag">Tag</option>
+          </select>
+          <select [(ngModel)]="playerDir" aria-label="Player sort direction" class="rounded border border-gray-300 px-3 py-2">
+            <option value="desc">Desc</option>
+            <option value="asc">Asc</option>
+          </select>
+        </div>
+      </div>
+    </div>
 
-    <label>Player Sort</label>
-    <select [(ngModel)]="playerSort">
-      <option value="totalPoints">Total Points</option>
-      <option value="tag">Tag</option>
-    </select>
-    <select [(ngModel)]="playerDir">
-      <option value="desc">Desc</option>
-      <option value="asc">Asc</option>
-    </select>
+    <button pButton type="button" label="Load matrix" icon="pi pi-refresh" (click)="loadMatrix()" class="mt-4"></button>
+  </p-card>
 
-    <button pButton type="button" label="Load" (click)="loadMatrix()"></button>
-  </div>
+  <p-card *ngIf="tournaments.length" header="Tournaments" styleClass="mb-4">
+    <div class="flex flex-wrap gap-2">
+      <p-tag *ngFor="let t of tournaments" [value]="(t.name || 'Tournament') + ' (' + (t.date || 'No date') + ')'"></p-tag>
+    </div>
+  </p-card>
 
-  <div *ngIf="tournaments.length">
-    <h4>Tournaments (page {{tournamentPage}})</h4>
-    <ul>
-      <li *ngFor="let t of tournaments">{{t.name}} ({{t.date}})</li>
-    </ul>
-  </div>
-
-  <p-table [value]="players" [paginator]="true" [rows]="playerSize" [totalRecords]="totalPlayers" [loading]="loading" [rowsPerPageOptions]="[10,20,50]">
+  <p-table [value]="players" [paginator]="true" [rows]="playerSize" [totalRecords]="totalPlayers" [loading]="loading" [rowsPerPageOptions]="[10,20,50]" styleClass="shadow-sm" [responsiveLayout]="'scroll'">
     <ng-template pTemplate="header">
-      <tr>
-        <th>Tag</th>
-        <th>Name</th>
-        <th *ngFor="let t of tournaments">{{t.name}}</th>
-        <th>Total</th>
+      <tr class="table-header">
+        <th class="table-cell">Tag</th>
+        <th class="table-cell">Name</th>
+        <th *ngFor="let t of tournaments" class="table-cell">{{t.name}}</th>
+        <th class="table-cell">Total</th>
       </tr>
     </ng-template>
     <ng-template pTemplate="body" let-row>
       <tr>
-        <td>{{row.tag}}</td>
-        <td>{{row.fullName}}</td>
-        <td *ngFor="let v of row.pointsByTournament">{{v}}</td>
-        <td>{{row.totalPoints}}</td>
+        <td class="table-cell">{{row.tag}}</td>
+        <td class="table-cell">{{row.fullName}}</td>
+        <td *ngFor="let v of row.pointsByTournament" class="table-cell">{{v}}</td>
+        <td class="table-cell font-semibold">{{row.totalPoints}}</td>
       </tr>
     </ng-template>
   </p-table>

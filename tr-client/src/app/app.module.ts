@@ -3,6 +3,9 @@ import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
+import { CardModule } from 'primeng/card';
+import { InputTextModule } from 'primeng/inputtext';
+import { TagModule } from 'primeng/tag';
 import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
@@ -21,9 +24,9 @@ import { TournamentDetailComponent } from './tournaments/tournament-detail.compo
     RankingComponent,
     RankingMatrixComponent,
     PlayerListComponent,
-    PlayerDetailComponent
-    ,TournamentListComponent
-    ,TournamentDetailComponent
+    PlayerDetailComponent,
+    TournamentListComponent,
+    TournamentDetailComponent
   ],
   imports: [
     BrowserModule,
@@ -31,8 +34,11 @@ import { TournamentDetailComponent } from './tournaments/tournament-detail.compo
     BrowserAnimationsModule,
     FormsModule,
     TableModule,
-    ButtonModule
-    ,HttpClientModule
+    ButtonModule,
+    CardModule,
+    InputTextModule,
+    TagModule,
+    HttpClientModule
   ],
   providers: [],
   bootstrap: [AppComponent]

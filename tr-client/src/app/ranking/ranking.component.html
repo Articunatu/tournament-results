@@ -1,79 +1,31 @@
-<div class="p-4">
-  <div class="mb-3">
-    <label>Start</label>
-    <input type="date" [(ngModel)]="startDate" />
-    <label>End</label>
-    <input type="date" [(ngModel)]="endDate" />
-  </div>
+<div class="w-full">
+	<p-card header="Ranking" styleClass="mb-4">
+		<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+		<div class="form-field">
+			<label for="ranking-start-date" class="form-label">Start date</label>
+			<input id="ranking-start-date" pInputText type="date" [(ngModel)]="startDate" class="form-control" />
+		</div>
+		<div class="form-field">
+			<label for="ranking-end-date" class="form-label">End date</label>
+			<input id="ranking-end-date" pInputText type="date" [(ngModel)]="endDate" class="form-control" />
+		</div>
+		</div>
+	</p-card>
 
-  <p-table [value]="players" [lazy]="true" (onLazyLoad)="loadPlayers($event)" [paginator]="true" [rows]="10" [totalRecords]="totalRecords" [loading]="loading" [rowsPerPageOptions]="[10,25,50]">
-    <ng-template pTemplate="header">
-      <tr>
-        <th pSortableColumn="tag">Tag <p-sortIcon field="tag"></p-sortIcon></th>
-        <th pSortableColumn="fullName">Name <p-sortIcon field="fullName"></p-sortIcon></th>
-        <th pSortableColumn="points">Points <p-sortIcon field="points"></p-sortIcon></th>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="body" let-row>
-      <tr>
-        <td>{{row.tag}}</td>
-        <td>{{row.fullName}}</td>
-        <td>{{row.points}}</td>
-      </tr>
-    </ng-template>
-  </p-table>
-</div>
-<div class="w-full overflow-x-auto">
-	<p-table
-		[value]="players"
-		dataKey="id"
-		[paginator]="true"
-		[rows]="5"
-		[rowsPerPageOptions]="rowsOptions"
-		[tableStyle]="{'min-width':'600px'}"
-		class="shadow-sm rounded"
-		[responsiveLayout]="'scroll'"
-		[lazy]="true"
-		(onLazyLoad)="loadPlayers($event)"
-		[totalRecords]="totalRecords"
-		[loading]="loading"
-	>
+	<p-table [value]="players" [lazy]="true" (onLazyLoad)="loadPlayers($event)" [paginator]="true" [rows]="10" [totalRecords]="totalRecords" [loading]="loading" [rowsPerPageOptions]="[10,25,50]" styleClass="shadow-sm" [responsiveLayout]="'scroll'">
 		<ng-template pTemplate="header">
-			<tr class="table-header">
-				<th class="table-cell"></th>
-				<th class="table-cell table-index">#</th>
-				<th pSortableColumn="name" class="table-cell table-player text-left">Player</th>
-				<th *ngFor="let t of tournaments" class="table-cell text-center">{{ t }}</th>
-				<th pSortableColumn="total" class="table-cell table-total">Total</th>
-			</tr>
+		<tr class="table-header">
+			<th class="table-cell" pSortableColumn="tag">Tag <p-sortIcon field="tag"></p-sortIcon></th>
+			<th class="table-cell" pSortableColumn="fullName">Name <p-sortIcon field="fullName"></p-sortIcon></th>
+			<th class="table-cell" pSortableColumn="points">Points <p-sortIcon field="points"></p-sortIcon></th>
+		</tr>
 		</ng-template>
-
-		<ng-template pTemplate="body" let-player let-rowIndex="rowIndex">
-			<tr>
-				<td class="table-cell text-center">
-					<button pRowToggler type="button" class="p-0 bg-transparent">
-						<i class="pi pi-chevron-down"></i>
-					</button>
-				</td>
-				<td class="table-cell table-index">{{ rowIndex + 1 }}</td>
-				<td class="table-cell table-player text-left">{{ player.name }}</td>
-				<td *ngFor="let t of tournaments" class="table-cell text-center">{{ player.results[t] || 0 }}</td>
-				<td class="table-cell table-total">{{ player.total }}</td>
-			</tr>
-		</ng-template>
-
-		<ng-template pTemplate="rowexpansion" let-player>
-			<tr>
-				<td [attr.colspan]="tournaments.length + 4" class="p-0">
-					<div class="p-4 bg-gray-50">
-						<div class="grid grid-cols-1 md:grid-cols-2 gap-2">
-							<div *ngFor="let t of tournaments" class="text-sm">
-								<span class="font-semibold">{{ t }}:</span> {{ player.results[t] || 0 }}
-							</div>
-						</div>
-					</div>
-				</td>
-			</tr>
+		<ng-template pTemplate="body" let-row>
+		<tr>
+			<td class="table-cell">{{row.tag}}</td>
+			<td class="table-cell">{{row.fullName}}</td>
+			<td class="table-cell font-semibold">{{row.points}}</td>
+		</tr>
 		</ng-template>
 	</p-table>
 </div>

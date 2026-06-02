@@ -10,4 +10,28 @@
 	.active-link {
 		@apply text-blue-800 font-semibold border-b-2 border-blue-600;
 	}
+
+	.form-field {
+		@apply flex flex-col gap-1;
+	}
+
+	.form-label {
+		@apply text-sm font-medium text-gray-700;
+	}
+
+	.form-control {
+		@apply w-full;
+	}
+
+	.data-link {
+		@apply font-medium text-blue-600 hover:text-blue-800 hover:underline;
+	}
+
+	.table-cell {
+		@apply px-4 py-3;
+	}
+
+	.table-header {
+		@apply bg-gray-50 text-left text-sm text-gray-700;
+	}
 }

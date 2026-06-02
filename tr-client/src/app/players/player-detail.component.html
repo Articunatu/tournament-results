@@ -1,6 +1,6 @@
 <div class="w-full">
-  <div *ngIf="player" class="mb-4 p-4 bg-white shadow rounded">
-    <div class="flex items-center justify-between">
+    <p-card *ngIf="player" styleClass="mb-4">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <div class="text-sm text-gray-500">Tag</div>
             <div class="text-xl font-bold">{{ player.tag }} - {{ player.fullName }}</div>
@@ -10,8 +10,9 @@
             <div class="text-lg font-semibold">{{ player.totalPoints || 0 }}</div>
         </div>
         </div>
-    </div>
-    <h2 class="text-lg font-semibold mb-4">Player results</h2>
+    </p-card>
+
+    <h2 class="mb-4 text-lg font-semibold">Player results</h2>
     <p-table
         [value]="results"
         dataKey="tournamentId"
@@ -23,7 +24,8 @@
         [totalRecords]="totalRecords"
         [loading]="loading"
         [tableStyle]="{'min-width':'600px'}"
-        class="shadow-sm rounded"
+        styleClass="shadow-sm"
+        [responsiveLayout]="'scroll'"
     >
         <ng-template pTemplate="header">
         <tr class="table-header">
