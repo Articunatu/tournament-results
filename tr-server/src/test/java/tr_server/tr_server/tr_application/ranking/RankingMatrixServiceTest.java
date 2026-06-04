@@ -45,7 +45,7 @@ public class RankingMatrixServiceTest {
         PlayerPointsSummary p1 = new PlayerPointsSummary(pid1, "TAG1", "First1", "Last1", 15);
         PlayerPointsSummary p2 = new PlayerPointsSummary(pid2, "TAG2", "First2", "Last2", 10);
         Page<PlayerPointsSummary> playerSumsPage = new PageImpl<>(List.of(p1, p2), PageRequest.of(0,20), 2);
-        when(rrepo.findPlayerPointsGroupedByPlayer(any(LocalDate.class), any(LocalDate.class), any(PageRequest.class))).thenReturn(playerSumsPage);
+        when(rrepo.findPlayerPointsGroupedByPlayerOrderByTotalPointsDesc(any(LocalDate.class), any(LocalDate.class), any(PageRequest.class))).thenReturn(playerSumsPage);
 
         // results for tournaments (single query)
         Result r11 = new Result(); r11.setTournament(t1); r11.setPlayer(new tr_server.tr_server.tr_domain.Player()); r11.getPlayer().setId(pid1); r11.setPoints(10);

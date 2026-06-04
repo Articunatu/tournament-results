@@ -14,10 +14,11 @@ describe('AppComponent', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should render title', () => {
+  it('should render navigation links', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.content span')?.textContent).toContain('tr-client app is running!');
+    expect(compiled.querySelector('nav')?.textContent).toContain('Ranking');
+    expect(compiled.querySelector('nav')?.textContent).toContain('Players');
   });
 });
