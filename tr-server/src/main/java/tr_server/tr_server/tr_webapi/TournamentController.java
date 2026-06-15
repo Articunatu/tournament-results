@@ -17,6 +17,8 @@ import java.util.UUID;
 @RequestMapping("/api/tournaments")
 @CrossOrigin(origins = "http://localhost:4200")
 public class TournamentController {
+    private static final String DEFAULT_START_DATE = "2003-01-01";
+    private static final String DEFAULT_END_DATE = "2005-12-31";
 
     private final tr_server.tr_server.tr_application.tournament.TournamentApplicationService service;
 
@@ -25,15 +27,12 @@ public class TournamentController {
     }
 
     @GetMapping
-    public Page<TournamentSummary> list(@org.springframework.web.bind.annotation.RequestParam(value = "start", required = false) String start,
-                                        @org.springframework.web.bind.annotation.RequestParam(value = "end", required = false) String end,
+    public Page<TournamentSummary> list(@org.springframework.web.bind.annotation.RequestParam(value = "start", defaultValue = DEFAULT_START_DATE) String start,
+                                        @org.springframework.web.bind.annotation.RequestParam(value = "end", defaultValue = DEFAULT_END_DATE) String end,
                                         Pageable pageable) {
-        if (start != null && end != null) {
-            java.time.LocalDate s = java.time.LocalDate.parse(start);
-            java.time.LocalDate e = java.time.LocalDate.parse(end);
-            return service.listByPeriod(s, e, pageable);
-        }
-        return service.list(pageable);
+        java.time.LocalDate s = java.time.LocalDate.parse(start);
+        java.time.LocalDate e = java.time.LocalDate.parse(end);
+        return service.listByPeriod(s, e, Pageables.withAllowedSorts(pageable, "name", "date", "type"));
     }
 
     @GetMapping("/{id}")
@@ -43,6 +42,6 @@ public class TournamentController {
 
     @GetMapping("/{id}/results")
     public Page<TournamentResultResponse> getTournamentResults(@PathVariable UUID id, Pageable pageable) {
-        return service.getTournamentResults(id, pageable);
+        return service.getTournamentResults(id, Pageables.withAllowedSorts(pageable, "placement", "points"));
     }
 }

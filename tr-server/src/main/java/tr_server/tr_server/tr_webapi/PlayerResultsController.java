@@ -26,6 +26,6 @@ public class PlayerResultsController {
 
     @GetMapping("/{playerId}/results")
     public Page<PlayerResultDto> getPlayerResults(@PathVariable UUID playerId, Pageable pageable) {
-        return service.getPlayerResults(playerId, pageable);
+        return service.getPlayerResults(playerId, Pageables.withAllowedSorts(pageable, "placement", "points"));
     }
 }

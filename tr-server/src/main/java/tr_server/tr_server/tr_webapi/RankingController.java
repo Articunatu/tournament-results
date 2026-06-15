@@ -17,6 +17,9 @@ import java.time.LocalDate;
 @RequestMapping("/api/rankings")
 @CrossOrigin(origins = "http://localhost:4200")
 public class RankingController {
+    private static final String DEFAULT_START_DATE = "2003-01-01";
+    private static final String DEFAULT_END_DATE = "2005-12-31";
+
     private final RankingApplicationService service;
     private final tr_server.tr_server.tr_application.ranking.RankingMatrixService rankingMatrixService;
 
@@ -27,19 +30,19 @@ public class RankingController {
 
     @GetMapping("/players")
     public Page<PlayerRankingRow> playerRanking(
-            @RequestParam("start") String start,
-            @RequestParam("end") String end,
+            @RequestParam(value = "start", defaultValue = DEFAULT_START_DATE) String start,
+            @RequestParam(value = "end", defaultValue = DEFAULT_END_DATE) String end,
             Pageable pageable
     ) {
         LocalDate s = LocalDate.parse(start);
         LocalDate e = LocalDate.parse(end);
-        return service.getPlayerRanking(s, e, pageable);
+        return service.getPlayerRanking(s, e, Pageables.withAllowedSorts(pageable));
     }
 
     @GetMapping("/matrix")
     public tr_server.tr_server.tr_application.ranking.models.RankingMatrixResponse playerRankingMatrix(
-            @RequestParam("start") String start,
-            @RequestParam("end") String end,
+            @RequestParam(value = "start", defaultValue = DEFAULT_START_DATE) String start,
+            @RequestParam(value = "end", defaultValue = DEFAULT_END_DATE) String end,
             @RequestParam(value = "tournamentPage", defaultValue = "0") int tournamentPage,
             @RequestParam(value = "tournamentSize", defaultValue = "10") int tournamentSize,
             @RequestParam(value = "playerPage", defaultValue = "0") int playerPage,
@@ -56,14 +59,18 @@ public class RankingController {
             org.springframework.data.domain.Sort.Direction d = "desc".equalsIgnoreCase(tournamentDir) ? org.springframework.data.domain.Sort.Direction.DESC : org.springframework.data.domain.Sort.Direction.ASC;
             // map friendly names to entity fields
             String field = "date".equalsIgnoreCase(tournamentSort) ? "date" : tournamentSort;
-            tSort = org.springframework.data.domain.Sort.by(d, field);
+            if ("date".equals(field) || "name".equals(field) || "type".equals(field)) {
+                tSort = org.springframework.data.domain.Sort.by(d, field);
+            }
         }
         org.springframework.data.domain.Sort pSort = org.springframework.data.domain.Sort.unsorted();
         if (playerSort != null) {
             org.springframework.data.domain.Sort.Direction d = "desc".equalsIgnoreCase(playerDir) ? org.springframework.data.domain.Sort.Direction.DESC : org.springframework.data.domain.Sort.Direction.ASC;
             // use 'totalPoints' or 'tag' as logical properties consumed by service
             String prop = "totalPoints".equalsIgnoreCase(playerSort) ? "totalPoints" : "tag".equalsIgnoreCase(playerSort) ? "tag" : playerSort;
-            pSort = org.springframework.data.domain.Sort.by(d, prop);
+            if ("totalPoints".equals(prop) || "tag".equals(prop)) {
+                pSort = org.springframework.data.domain.Sort.by(d, prop);
+            }
         }
 
         org.springframework.data.domain.Pageable tPageable = org.springframework.data.domain.PageRequest.of(tournamentPage, tournamentSize, tSort);

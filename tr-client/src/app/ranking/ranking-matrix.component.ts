@@ -28,8 +28,7 @@ export class RankingMatrixComponent implements OnInit {
     ngOnInit(): void {
         const now = new Date();
         this.endDate = now.toISOString().slice(0,10);
-        const prior = new Date(); prior.setMonth(prior.getMonth() - 3);
-        this.startDate = prior.toISOString().slice(0,10);
+        this.startDate = '2003-01-01';
         this.loadMatrix();
     }
 

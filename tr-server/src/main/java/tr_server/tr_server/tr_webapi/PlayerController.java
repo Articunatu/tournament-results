@@ -24,7 +24,7 @@ public class PlayerController {
 
     @GetMapping
     public Page<PlayerSummary> list(Pageable pageable) {
-        return service.list(pageable);
+        return service.list(Pageables.withAllowedSorts(pageable, "tag", "firstName", "lastName"));
     }
 
     @GetMapping("/{id}")

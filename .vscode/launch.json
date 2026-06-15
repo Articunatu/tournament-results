@@ -1,0 +1,21 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Debug TR Server",
+      "request": "launch",
+      "mainClass": "tr_server.tr_server.TrServerApplication",
+      "projectName": "tr-server",
+      "cwd": "${workspaceFolder}/tr-server",
+      "args": "--spring.profiles.active=dev"
+    },
+    {
+      "type": "java",
+      "name": "Attach TR Server",
+      "request": "attach",
+      "hostName": "localhost",
+      "port": 5005
+    }
+  ]
+}
