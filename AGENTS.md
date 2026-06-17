@@ -9,7 +9,7 @@ assistants. GitHub Copilot-specific instructions live in
 Tournament Results is split into two applications:
 
 - `tr-client/`: Angular 16 frontend using TypeScript, Tailwind CSS, and PrimeNG.
-- `tr-server/`: Java 17 Spring Boot API using Spring Web, Spring Data JPA,
+- `tr-server/`: Java 26 Spring Boot API using Spring Web, Spring Data JPA,
   PostgreSQL, and an H2 development profile.
 
 The frontend runs on `http://localhost:4200`. The API is exposed under `/api`
