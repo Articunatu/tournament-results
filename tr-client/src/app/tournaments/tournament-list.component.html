@@ -22,7 +22,7 @@
 
         <ng-template pTemplate="body" let-t>
         <tr>
-            <td class="table-cell"><a [routerLink]="['/tournaments', t.id]" class="text-blue-600">{{ t.name }}</a></td>
+            <td class="table-cell"><a [routerLink]="['/tournaments', t.id]" class="data-link">{{ t.name }}</a></td>
             <td class="table-cell">{{ t.date | date:'yyyy-MM-dd' }}</td>
             <td class="table-cell">{{ t.type }}</td>
         </tr>
