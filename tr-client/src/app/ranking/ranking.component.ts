@@ -32,11 +32,14 @@ export class RankingComponent implements OnInit {
             sortParam = `${event.sortField},${dir}`;
         }
 
-        this.service.getPlayerRanking(this.startDate, this.endDate, page, size, sortParam).subscribe(res => {
-            this.players = res.content || [];
-            this.totalRecords = res.totalElements || 0;
-            this.loading = false;
-        }, () => this.loading = false);
+        this.service.getPlayerRanking(this.startDate, this.endDate, page, size, sortParam).subscribe({
+            next: res => {
+                this.players = res.content || [];
+                this.totalRecords = res.totalElements || 0;
+                this.loading = false;
+            },
+            error: () => this.loading = false
+        });
     }
 
     trackBy(_: number, p: PlayerRankingRow) { return p.playerId; }

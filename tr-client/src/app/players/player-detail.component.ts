@@ -32,7 +32,10 @@ export class PlayerDetailComponent implements OnInit {
     ngOnInit(): void {
         this.playerId = this.route.snapshot.paramMap.get('id') || '';
         if (this.playerId) {
-        this.service.getPlayer(this.playerId).subscribe(p => this.player = p, () => this.player = undefined);
+            this.service.getPlayer(this.playerId).subscribe({
+                next: p => this.player = p,
+                error: () => this.player = undefined
+            });
         }
         this.loadResults({ first: 0, rows: 10 });
     }
@@ -45,17 +48,19 @@ export class PlayerDetailComponent implements OnInit {
         // map client sort field to server property paths
         let sortParam: string | undefined;
         if (event.sortField) {
-        const dir = event.sortOrder === 1 ? 'asc' : 'desc';
-        // map client field names to server-side properties
-        const fieldMap: any = { tournamentDate: 'tournament.date', placement: 'placement', tournamentName: 'tournament.name' };
-        const serverField = fieldMap[event.sortField] || event.sortField;
-        sortParam = `${serverField},${dir}`;
+            const dir = event.sortOrder === 1 ? 'asc' : 'desc';
+            const fieldMap: Record<string, string> = { tournamentDate: 'tournament.date', placement: 'placement', tournamentName: 'tournament.name' };
+            const serverField = fieldMap[event.sortField] || event.sortField;
+            sortParam = `${serverField},${dir}`;
         }
 
-        this.service.getPlayerResults(this.playerId, page, size, sortParam).subscribe(res => {
-        this.results = res.content || [];
-        this.totalRecords = res.totalElements || 0;
-        this.loading = false;
-        }, () => this.loading = false);
+        this.service.getPlayerResults(this.playerId, page, size, sortParam).subscribe({
+            next: res => {
+                this.results = res.content || [];
+                this.totalRecords = res.totalElements || 0;
+                this.loading = false;
+            },
+            error: () => this.loading = false
+        });
     }
 }

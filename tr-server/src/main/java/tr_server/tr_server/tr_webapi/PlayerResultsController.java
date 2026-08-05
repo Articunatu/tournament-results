@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import tr_server.tr_server.tr_application.player.PlayerResultsApplicationService;
 import tr_server.tr_server.tr_application.player.models.PlayerResultDto;
 
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -18,9 +19,9 @@ import java.util.UUID;
 @CrossOrigin(origins = "http://localhost:4200")
 public class PlayerResultsController {
 
-    private final tr_server.tr_server.tr_application.player.PlayerResultsApplicationService service;
+    private final PlayerResultsApplicationService service;
 
-    public PlayerResultsController(tr_server.tr_server.tr_application.player.PlayerResultsApplicationService service) {
+    public PlayerResultsController(PlayerResultsApplicationService service) {
         this.service = service;
     }
 

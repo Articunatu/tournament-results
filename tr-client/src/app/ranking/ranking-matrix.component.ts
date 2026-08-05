@@ -36,12 +36,15 @@ export class RankingMatrixComponent implements OnInit {
         if (!this.startDate || !this.endDate) return;
         this.loading = true;
         this.svc.getRankingMatrix(this.startDate, this.endDate, this.tournamentPage, this.tournamentSize, this.playerPage, this.playerSize, this.tournamentSort, this.tournamentDir, this.playerSort, this.playerDir)
-            .subscribe(res => {
-                this.tournaments = (res.tournaments && res.tournaments.content) || [];
-                this.players = (res.players && res.players.content) || [];
-                this.totalPlayers = (res.players && res.players.totalElements) || 0;
-                this.loading = false;
-            }, () => this.loading = false);
+            .subscribe({
+                next: res => {
+                    this.tournaments = res.tournaments?.content || [];
+                    this.players = res.players?.content || [];
+                    this.totalPlayers = res.players?.totalElements || 0;
+                    this.loading = false;
+                },
+                error: () => this.loading = false
+            });
     }
 
     onTournamentPage(p: number) { this.tournamentPage = p; this.loadMatrix(); }

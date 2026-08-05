@@ -7,33 +7,36 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.RequestParam;
 
+import tr_server.tr_server.tr_application.tournament.TournamentApplicationService;
 import tr_server.tr_server.tr_application.tournament.models.TournamentResultResponse;
 import tr_server.tr_server.tr_application.tournament.models.TournamentSummary;
 
+import java.time.LocalDate;
 import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/tournaments")
 @CrossOrigin(origins = "http://localhost:4200")
 public class TournamentController {
-    private final tr_server.tr_server.tr_application.tournament.TournamentApplicationService service;
+    private final TournamentApplicationService service;
 
-    public TournamentController(tr_server.tr_server.tr_application.tournament.TournamentApplicationService service) {
+    public TournamentController(TournamentApplicationService service) {
         this.service = service;
     }
 
     @GetMapping
-    public Page<TournamentSummary> list(@org.springframework.web.bind.annotation.RequestParam(value = "start", required = false) String start,
-                                        @org.springframework.web.bind.annotation.RequestParam(value = "end", required = false) String end,
+    public Page<TournamentSummary> list(@RequestParam(value = "start", required = false) String start,
+                                        @RequestParam(value = "end", required = false) String end,
                                         Pageable pageable) {
         Pageable safePageable = Pageables.withAllowedSorts(pageable, "name", "date", "type");
         if (start == null || end == null) {
             return service.list(safePageable);
         }
 
-        java.time.LocalDate s = java.time.LocalDate.parse(start);
-        java.time.LocalDate e = java.time.LocalDate.parse(end);
+        LocalDate s = LocalDate.parse(start);
+        LocalDate e = LocalDate.parse(end);
         return service.listByPeriod(s, e, safePageable);
     }
 

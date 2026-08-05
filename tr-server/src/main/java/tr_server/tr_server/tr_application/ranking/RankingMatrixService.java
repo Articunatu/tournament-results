@@ -3,6 +3,7 @@ package tr_server.tr_server.tr_application.ranking;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import tr_server.tr_server.tr_application.ranking.models.PlayerMatrixRow;
@@ -11,11 +12,16 @@ import tr_server.tr_server.tr_application.shared.PlayerPointsSummary;
 import tr_server.tr_server.tr_application.shared.ResultRepository;
 import tr_server.tr_server.tr_application.tournament.TournamentRepository;
 import tr_server.tr_server.tr_application.tournament.extensions.TournamentMapper;
+import tr_server.tr_server.tr_application.tournament.models.TournamentSummary;
 import tr_server.tr_server.tr_domain.Result;
 import tr_server.tr_server.tr_domain.Tournament;
 
 import java.time.LocalDate;
-import java.util.*;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -35,28 +41,20 @@ public class RankingMatrixService {
 
         // get paged players with total points across full period (support sorting)
         Page<PlayerPointsSummary> playersSums;
-        // default sort: total points desc
-        String firstSortProperty = null;
-        org.springframework.data.domain.Sort sort = playerPageable.getSort();
-        if (sort.isSorted()) {
-            firstSortProperty = sort.stream().findFirst().map(org.springframework.data.domain.Sort.Order::getProperty).orElse(null);
-            org.springframework.data.domain.Sort.Direction dir = sort.stream().findFirst().map(org.springframework.data.domain.Sort.Order::getDirection).orElse(org.springframework.data.domain.Sort.Direction.DESC);
-            if ("totalPoints".equals(firstSortProperty)) {
-                if (dir == org.springframework.data.domain.Sort.Direction.DESC) {
-                    playersSums = resultRepository.findPlayerPointsGroupedByPlayerOrderByTotalPointsDesc(start, end, playerPageable);
-                } else {
-                    playersSums = resultRepository.findPlayerPointsGroupedByPlayerOrderByTotalPointsAsc(start, end, playerPageable);
-                }
-            } else if ("tag".equals(firstSortProperty)) {
-                if (dir == org.springframework.data.domain.Sort.Direction.DESC) {
-                    playersSums = resultRepository.findPlayerPointsGroupedByPlayerOrderByTagDesc(start, end, playerPageable);
-                } else {
-                    playersSums = resultRepository.findPlayerPointsGroupedByPlayerOrderByTagAsc(start, end, playerPageable);
-                }
-            } else {
-                playersSums = resultRepository.findPlayerPointsGroupedByPlayer(start, end, playerPageable);
-            }
+        Sort sort = playerPageable.getSort();
+        String firstSortProperty = sort.isSorted()
+                ? sort.stream().findFirst().map(Sort.Order::getProperty).orElse(null)
+                : null;
+        Sort.Direction dir = sort.stream().findFirst().map(Sort.Order::getDirection).orElse(Sort.Direction.DESC);
+
+        if ("tag".equals(firstSortProperty)) {
+            playersSums = dir == Sort.Direction.DESC
+                    ? resultRepository.findPlayerPointsGroupedByPlayerOrderByTagDesc(start, end, playerPageable)
+                    : resultRepository.findPlayerPointsGroupedByPlayerOrderByTagAsc(start, end, playerPageable);
+        } else if (dir == Sort.Direction.ASC && "totalPoints".equals(firstSortProperty)) {
+            playersSums = resultRepository.findPlayerPointsGroupedByPlayerOrderByTotalPointsAsc(start, end, playerPageable);
         } else {
+            // default: total points descending
             playersSums = resultRepository.findPlayerPointsGroupedByPlayerOrderByTotalPointsDesc(start, end, playerPageable);
         }
 
@@ -91,7 +89,7 @@ public class RankingMatrixService {
 
         Page<PlayerMatrixRow> playersPage = new PageImpl<>(playerRows, playerPageable, playersSums.getTotalElements());
 
-        Page<tr_server.tr_server.tr_application.tournament.models.TournamentSummary> tSummaries = tournamentsPage.map(tournamentMapper::toSummary);
+        Page<TournamentSummary> tSummaries = tournamentsPage.map(tournamentMapper::toSummary);
 
         return new RankingMatrixResponse(tSummaries, playersPage);
     }
