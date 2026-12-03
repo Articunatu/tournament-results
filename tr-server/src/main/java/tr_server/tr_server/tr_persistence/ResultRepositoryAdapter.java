@@ -1,7 +1,9 @@
 package tr_server.tr_server.tr_persistence;
 
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -40,7 +42,15 @@ public class ResultRepositoryAdapter implements ResultRepository {
 
     @Override
     public Page<PlayerPointsSummary> findPlayerPointsGroupedByPlayer(LocalDate start, LocalDate end, Pageable pageable) {
-        return map(repository.findPlayerPointsGroupedByPlayer(start, end, pageable));
+        Sort sort = pageable.getSort();
+        if (sort.isUnsorted()) {
+            sort = Sort.by(Sort.Direction.DESC, "points");
+        }
+        sort = sort.and(Sort.by("playerId"));
+        Pageable ordered = pageable.isPaged()
+                ? PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), sort)
+                : Pageable.unpaged(sort);
+        return map(repository.findPlayerPointsGroupedByPlayer(start, end, ordered));
     }
 
     @Override
@@ -91,10 +101,17 @@ interface JpaResultRepository extends JpaRepository<Result, UUID> {
 
     List<Result> findAllByTournamentId(UUID tournamentId);
 
-    @Query("SELECT r.player.id, r.player.tag, r.player.firstName, r.player.lastName, SUM(r.points) " +
-           "FROM Result r " +
-           "WHERE r.tournament.date BETWEEN :start AND :end " +
-           "GROUP BY r.player.id, r.player.tag, r.player.firstName, r.player.lastName")
+    @Query(value = """
+            SELECT p.id AS playerId, p.tag AS tag, p.firstName, p.lastName, SUM(r.points) AS points,
+                   TRIM(CONCAT(COALESCE(p.firstName, ''), ' ', COALESCE(p.lastName, ''))) AS fullName
+            FROM Result r JOIN r.player p
+            WHERE r.tournament.date BETWEEN :start AND :end
+            GROUP BY p.id, p.tag, p.firstName, p.lastName
+            """, countQuery = """
+            SELECT COUNT(DISTINCT p.id)
+            FROM Result r JOIN r.player p
+            WHERE r.tournament.date BETWEEN :start AND :end
+            """)
     Page<Object[]> findPlayerPointsGroupedByPlayer(@Param("start") LocalDate start, @Param("end") LocalDate end, Pageable pageable);
 
     @Query("SELECT r.player.id, r.player.tag, r.player.firstName, r.player.lastName, SUM(r.points) " +

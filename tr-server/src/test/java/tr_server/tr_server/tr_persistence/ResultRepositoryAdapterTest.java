@@ -5,6 +5,7 @@ import org.mockito.Mockito;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 import tr_server.tr_server.tr_application.shared.PlayerPointsSummary;
 
@@ -26,7 +27,8 @@ public class ResultRepositoryAdapterTest {
         Page<Object[]> rows = new PageImpl<>(List.<Object[]>of(
                 new Object[]{playerId, "TAG", "First", "Last", Long.valueOf(15)}
         ));
-        when(repository.findPlayerPointsGroupedByPlayer(start, end, Pageable.unpaged())).thenReturn(rows);
+        Sort order = Sort.by(Sort.Direction.DESC, "points").and(Sort.by("playerId"));
+        when(repository.findPlayerPointsGroupedByPlayer(start, end, Pageable.unpaged(order))).thenReturn(rows);
 
         ResultRepositoryAdapter adapter = new ResultRepositoryAdapter(repository);
         Page<PlayerPointsSummary> summaries = adapter.findPlayerPointsGroupedByPlayer(start, end, Pageable.unpaged());

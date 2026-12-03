@@ -41,7 +41,7 @@ public class RankingController {
             @RequestParam(value = "end", defaultValue = DEFAULT_END_DATE) String end,
             Pageable pageable
     ) {
-        return service.getPlayerRanking(LocalDate.parse(start), LocalDate.parse(end), Pageables.withAllowedSorts(pageable));
+        return service.getPlayerRanking(LocalDate.parse(start), LocalDate.parse(end), Pageables.withAllowedSorts(pageable, "tag", "fullName", "points"));
     }
 
     @GetMapping("/matrix")
