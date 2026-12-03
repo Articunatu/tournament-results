@@ -101,6 +101,23 @@ class SwaggerPlaceholderSortTest {
     }
 
     @Test
+    void matrixAcceptsExplicitPointsSortAndReturnsBothRequestedPages() throws Exception {
+        mockMvc.perform(get("/api/rankings/matrix")
+                        .param("tournamentPage", "1")
+                        .param("tournamentSize", "1")
+                        .param("tournamentSort", "date")
+                        .param("playerPage", "1")
+                        .param("playerSize", "1")
+                        .param("playerSort", "totalPoints")
+                        .param("playerDir", "desc"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.tournaments.number").value(1))
+                .andExpect(jsonPath("$.tournaments.content.length()").value(1))
+                .andExpect(jsonPath("$.players.number").value(1))
+                .andExpect(jsonPath("$.players.content[0].pointsByTournament.length()").value(1));
+    }
+
+    @Test
     void listPagesReturnSeededDataWithPagingParameters() throws Exception {
         mockMvc.perform(get("/api/tournaments")
                         .param("page", "0")

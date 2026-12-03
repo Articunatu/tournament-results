@@ -1,52 +1,109 @@
-import { Component, OnInit } from '@angular/core';
-import { RankingService } from './ranking.service';
-
-interface TournamentCol { id: string; name?: string; date?: string; }
-interface PlayerRow { playerId: string; tag?: string; fullName?: string; totalPoints: number; pointsByTournament: number[] }
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { TablePageEvent } from 'primeng/table';
+import { Subscription } from 'rxjs';
+import { RankingMatrixPlayer, RankingMatrixTournament, RankingService } from './ranking.service';
 
 @Component({
     selector: 'app-ranking-matrix',
     templateUrl: './ranking-matrix.component.html'
 })
-export class RankingMatrixComponent implements OnInit {
+export class RankingMatrixComponent implements OnInit, OnDestroy {
     startDate = '';
     endDate = '';
-    tournaments: TournamentCol[] = [];
-    players: PlayerRow[] = [];
+    tournaments: RankingMatrixTournament[] = [];
+    players: RankingMatrixPlayer[] = [];
     totalPlayers = 0;
+    tournamentTotalPages = 0;
     loading = false;
+    loadFailed = false;
 
-    tournamentPage = 0; tournamentSize = 10;
-    playerPage = 0; playerSize = 20;
+    tournamentPage = 0;
+    readonly tournamentSize = 10;
+    playerPage = 0;
+    playerSize = 20;
     tournamentSort = 'date';
     tournamentDir = 'asc';
     playerSort = 'totalPoints';
     playerDir = 'desc';
 
-    constructor(private svc: RankingService) {}
+    private filters?: {
+        start: string;
+        end: string;
+        tournamentSort: string;
+        tournamentDir: string;
+        playerSort: string;
+        playerDir: string;
+    };
+    private request?: Subscription;
+
+    constructor(private service: RankingService) {}
 
     ngOnInit(): void {
-        const now = new Date();
-        this.endDate = now.toISOString().slice(0,10);
+        this.endDate = new Date().toISOString().slice(0, 10);
         this.startDate = '2003-01-01';
         this.loadMatrix();
     }
 
-    loadMatrix() {
-        if (!this.startDate || !this.endDate) return;
-        this.loading = true;
-        this.svc.getRankingMatrix(this.startDate, this.endDate, this.tournamentPage, this.tournamentSize, this.playerPage, this.playerSize, this.tournamentSort, this.tournamentDir, this.playerSort, this.playerDir)
-            .subscribe({
-                next: res => {
-                    this.tournaments = res.tournaments?.content || [];
-                    this.players = res.players?.content || [];
-                    this.totalPlayers = res.players?.totalElements || 0;
-                    this.loading = false;
-                },
-                error: () => this.loading = false
-            });
+    ngOnDestroy(): void {
+        this.request?.unsubscribe();
     }
 
-    onTournamentPage(p: number) { this.tournamentPage = p; this.loadMatrix(); }
-    onPlayerPage(p: number) { this.playerPage = p; this.loadMatrix(); }
+    loadMatrix(): void {
+        if (!this.startDate || !this.endDate) return;
+
+        this.filters = {
+            start: this.startDate,
+            end: this.endDate,
+            tournamentSort: this.tournamentSort,
+            tournamentDir: this.tournamentDir,
+            playerSort: this.playerSort,
+            playerDir: this.playerDir
+        };
+        this.tournamentPage = 0;
+        this.playerPage = 0;
+        this.fetchPage();
+    }
+
+    onTournamentPage(page: number): void {
+        if (page < 0 || page >= this.tournamentTotalPages) return;
+
+        this.tournamentPage = page;
+        this.fetchPage();
+    }
+
+    onPlayerPage(event: TablePageEvent): void {
+        this.playerPage = event.rows === this.playerSize ? Math.floor(event.first / event.rows) : 0;
+        this.playerSize = event.rows;
+        this.fetchPage();
+    }
+
+    private fetchPage(): void {
+        if (!this.filters) return;
+
+        this.request?.unsubscribe();
+        this.loading = true;
+        this.loadFailed = false;
+        const { start, end, tournamentSort, tournamentDir, playerSort, playerDir } = this.filters;
+
+        this.request = this.service.getRankingMatrix(
+            start, end, this.tournamentPage, this.tournamentSize, this.playerPage, this.playerSize,
+            tournamentSort, tournamentDir, playerSort, playerDir
+        ).subscribe({
+            next: response => {
+                this.tournaments = response.tournaments.content;
+                this.tournamentTotalPages = response.tournaments.totalPages;
+                this.players = response.players.content;
+                this.totalPlayers = response.players.totalElements;
+                this.loading = false;
+            },
+            error: () => {
+                this.tournaments = [];
+                this.players = [];
+                this.tournamentTotalPages = 0;
+                this.totalPlayers = 0;
+                this.loading = false;
+                this.loadFailed = true;
+            }
+        });
+    }
 }

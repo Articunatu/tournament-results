@@ -39,19 +39,30 @@
     <button pButton type="button" label="Load matrix" icon="pi pi-refresh" (click)="loadMatrix()" class="mt-4"></button>
   </p-card>
 
+  <p *ngIf="loadFailed" role="alert" class="mb-4">Could not load the ranking matrix. Try loading it again.</p>
+
   <p-card *ngIf="tournaments.length" header="Tournaments" styleClass="mb-4">
     <div class="flex flex-wrap gap-2">
       <p-tag *ngFor="let t of tournaments" [value]="(t.name || 'Tournament') + ' (' + (t.date || 'No date') + ')'"></p-tag>
     </div>
+    <nav *ngIf="tournamentTotalPages > 1" aria-label="Tournament pages" class="mt-4 flex flex-wrap items-center gap-3">
+      <button pButton type="button" label="Previous tournaments" [disabled]="loading || tournamentPage === 0"
+              (click)="onTournamentPage(tournamentPage - 1)"></button>
+      <span>Page {{tournamentPage + 1}} of {{tournamentTotalPages}}</span>
+      <button pButton type="button" label="Next tournaments" [disabled]="loading || tournamentPage >= tournamentTotalPages - 1"
+              (click)="onTournamentPage(tournamentPage + 1)"></button>
+    </nav>
   </p-card>
 
-  <p-table [value]="players" [paginator]="true" [rows]="playerSize" [totalRecords]="totalPlayers" [loading]="loading" [rowsPerPageOptions]="[10,20,50]" styleClass="shadow-sm" [responsiveLayout]="'scroll'">
+  <p-table [value]="players" [lazy]="true" [lazyLoadOnInit]="false" (onPage)="onPlayerPage($event)"
+           [paginator]="true" [first]="playerPage * playerSize" [rows]="playerSize" [totalRecords]="totalPlayers"
+           [loading]="loading" [rowsPerPageOptions]="[10,20,50]" styleClass="shadow-sm" responsiveLayout="scroll">
     <ng-template pTemplate="header">
       <tr class="table-header">
         <th class="table-cell">Tag</th>
         <th class="table-cell">Name</th>
         <th *ngFor="let t of tournaments" class="table-cell">{{t.name}}</th>
-        <th class="table-cell">Total</th>
+        <th class="table-cell">Points in date range</th>
       </tr>
     </ng-template>
     <ng-template pTemplate="body" let-row>

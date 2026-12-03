@@ -46,31 +46,35 @@ public class ResultRepositoryAdapter implements ResultRepository {
         if (sort.isUnsorted()) {
             sort = Sort.by(Sort.Direction.DESC, "points");
         }
-        sort = sort.and(Sort.by("playerId"));
-        Pageable ordered = pageable.isPaged()
-                ? PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), sort)
-                : Pageable.unpaged(sort);
-        return map(repository.findPlayerPointsGroupedByPlayer(start, end, ordered));
+        return findRankedPlayers(start, end, pageable, sort);
     }
 
     @Override
     public Page<PlayerPointsSummary> findPlayerPointsGroupedByPlayerOrderByTotalPointsDesc(LocalDate start, LocalDate end, Pageable pageable) {
-        return map(repository.findPlayerPointsGroupedByPlayerOrderByTotalPointsDesc(start, end, pageable));
+        return findRankedPlayers(start, end, pageable, Sort.by(Sort.Direction.DESC, "points"));
     }
 
     @Override
     public Page<PlayerPointsSummary> findPlayerPointsGroupedByPlayerOrderByTotalPointsAsc(LocalDate start, LocalDate end, Pageable pageable) {
-        return map(repository.findPlayerPointsGroupedByPlayerOrderByTotalPointsAsc(start, end, pageable));
+        return findRankedPlayers(start, end, pageable, Sort.by("points"));
     }
 
     @Override
     public Page<PlayerPointsSummary> findPlayerPointsGroupedByPlayerOrderByTagAsc(LocalDate start, LocalDate end, Pageable pageable) {
-        return map(repository.findPlayerPointsGroupedByPlayerOrderByTagAsc(start, end, pageable));
+        return findRankedPlayers(start, end, pageable, Sort.by("tag"));
     }
 
     @Override
     public Page<PlayerPointsSummary> findPlayerPointsGroupedByPlayerOrderByTagDesc(LocalDate start, LocalDate end, Pageable pageable) {
-        return map(repository.findPlayerPointsGroupedByPlayerOrderByTagDesc(start, end, pageable));
+        return findRankedPlayers(start, end, pageable, Sort.by(Sort.Direction.DESC, "tag"));
+    }
+
+    private Page<PlayerPointsSummary> findRankedPlayers(LocalDate start, LocalDate end, Pageable pageable, Sort sort) {
+        Sort stableSort = sort.and(Sort.by("playerId"));
+        Pageable ordered = pageable.isPaged()
+                ? PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), stableSort)
+                : Pageable.unpaged(stableSort);
+        return map(repository.findPlayerPointsGroupedByPlayer(start, end, ordered));
     }
 
     @Override
@@ -113,34 +117,6 @@ interface JpaResultRepository extends JpaRepository<Result, UUID> {
             WHERE r.tournament.date BETWEEN :start AND :end
             """)
     Page<Object[]> findPlayerPointsGroupedByPlayer(@Param("start") LocalDate start, @Param("end") LocalDate end, Pageable pageable);
-
-    @Query("SELECT r.player.id, r.player.tag, r.player.firstName, r.player.lastName, SUM(r.points) " +
-            "FROM Result r " +
-            "WHERE r.tournament.date BETWEEN :start AND :end " +
-            "GROUP BY r.player.id, r.player.tag, r.player.firstName, r.player.lastName " +
-            "ORDER BY SUM(r.points) DESC")
-    Page<Object[]> findPlayerPointsGroupedByPlayerOrderByTotalPointsDesc(@Param("start") LocalDate start, @Param("end") LocalDate end, Pageable pageable);
-
-    @Query("SELECT r.player.id, r.player.tag, r.player.firstName, r.player.lastName, SUM(r.points) " +
-            "FROM Result r " +
-            "WHERE r.tournament.date BETWEEN :start AND :end " +
-            "GROUP BY r.player.id, r.player.tag, r.player.firstName, r.player.lastName " +
-            "ORDER BY SUM(r.points) ASC")
-    Page<Object[]> findPlayerPointsGroupedByPlayerOrderByTotalPointsAsc(@Param("start") LocalDate start, @Param("end") LocalDate end, Pageable pageable);
-
-    @Query("SELECT r.player.id, r.player.tag, r.player.firstName, r.player.lastName, SUM(r.points) " +
-            "FROM Result r " +
-            "WHERE r.tournament.date BETWEEN :start AND :end " +
-            "GROUP BY r.player.id, r.player.tag, r.player.firstName, r.player.lastName " +
-            "ORDER BY r.player.tag ASC")
-    Page<Object[]> findPlayerPointsGroupedByPlayerOrderByTagAsc(@Param("start") LocalDate start, @Param("end") LocalDate end, Pageable pageable);
-
-    @Query("SELECT r.player.id, r.player.tag, r.player.firstName, r.player.lastName, SUM(r.points) " +
-            "FROM Result r " +
-            "WHERE r.tournament.date BETWEEN :start AND :end " +
-            "GROUP BY r.player.id, r.player.tag, r.player.firstName, r.player.lastName " +
-            "ORDER BY r.player.tag DESC")
-    Page<Object[]> findPlayerPointsGroupedByPlayerOrderByTagDesc(@Param("start") LocalDate start, @Param("end") LocalDate end, Pageable pageable);
 
     List<Result> findByTournamentIdIn(List<UUID> tournamentIds);
 }

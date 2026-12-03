@@ -63,7 +63,7 @@ public class RankingController {
         Sort tSort = buildSort(tournamentSort, tournamentDir, ALLOWED_TOURNAMENT_SORTS);
         Sort pSort = buildSort(playerSort, playerDir, ALLOWED_PLAYER_SORTS);
 
-        Pageable tPageable = PageRequest.of(tournamentPage, tournamentSize, tSort);
+        Pageable tPageable = PageRequest.of(tournamentPage, tournamentSize, tSort.and(Sort.by("id")));
         Pageable pPageable = PageRequest.of(playerPage, playerSize, pSort);
         return rankingMatrixService.getMatrix(s, e, tPageable, pPageable);
     }
