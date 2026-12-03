@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { TablePageEvent } from 'primeng/table';
 import { Subscription } from 'rxjs';
+import { dateRangeError } from './ranking-date-range';
 import { RankingMatrixPlayer, RankingMatrixTournament, RankingService } from './ranking.service';
 
 @Component({
@@ -16,6 +17,7 @@ export class RankingMatrixComponent implements OnInit, OnDestroy {
     tournamentTotalPages = 0;
     loading = false;
     loadFailed = false;
+    filterError = '';
 
     tournamentPage = 0;
     readonly tournamentSize = 10;
@@ -49,7 +51,8 @@ export class RankingMatrixComponent implements OnInit, OnDestroy {
     }
 
     loadMatrix(): void {
-        if (!this.startDate || !this.endDate) return;
+        this.filterError = dateRangeError(this.startDate, this.endDate);
+        if (this.filterError) return;
 
         this.filters = {
             start: this.startDate,

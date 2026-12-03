@@ -1,18 +1,26 @@
 <div class="w-full">
 	<p-card header="Ranking" styleClass="mb-4">
-		<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-		<div class="form-field">
-			<label for="ranking-start-date" class="form-label">Start date</label>
-			<input id="ranking-start-date" pInputText type="date" [(ngModel)]="startDate" class="form-control" />
-		</div>
-		<div class="form-field">
-			<label for="ranking-end-date" class="form-label">End date</label>
-			<input id="ranking-end-date" pInputText type="date" [(ngModel)]="endDate" class="form-control" />
-		</div>
-		</div>
+		<form (ngSubmit)="applyDates()">
+			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+				<div class="form-field">
+					<label for="ranking-start-date" class="form-label">Start date</label>
+					<input id="ranking-start-date" pInputText type="date" name="start" [(ngModel)]="startDate" (ngModelChange)="filterError = ''" class="form-control" />
+				</div>
+				<div class="form-field">
+					<label for="ranking-end-date" class="form-label">End date</label>
+					<input id="ranking-end-date" pInputText type="date" name="end" [(ngModel)]="endDate" (ngModelChange)="filterError = ''" class="form-control" />
+				</div>
+			</div>
+			<button pButton type="submit" class="mt-4">Apply</button>
+			<p *ngIf="filterError" role="alert" class="mt-2">{{filterError}}</p>
+			<p *ngIf="datesChanged && !filterError" class="mt-2">Apply to update the results for these dates.</p>
+		</form>
 	</p-card>
 
-	<p-table [value]="players" [lazy]="true" (onLazyLoad)="loadPlayers($event)" [paginator]="true" [rows]="10" [totalRecords]="totalRecords" [loading]="loading" [rowsPerPageOptions]="[10,25,50]" styleClass="shadow-sm" [responsiveLayout]="'scroll'">
+	<p *ngIf="loadFailed" role="alert" class="mb-4">Could not load the rankings. Apply the dates to try again.</p>
+
+	<p-table [value]="players" [lazy]="true" [lazyLoadOnInit]="false" (onLazyLoad)="loadPlayers($event)"
+             [paginator]="true" [first]="first" [rows]="rows" [totalRecords]="totalRecords" [loading]="loading" [rowsPerPageOptions]="[10,25,50]" styleClass="shadow-sm" [responsiveLayout]="'scroll'">
 		<ng-template pTemplate="header">
 		<tr class="table-header">
 			<th class="table-cell" pSortableColumn="tag">Tag <p-sortIcon field="tag"></p-sortIcon></th>
