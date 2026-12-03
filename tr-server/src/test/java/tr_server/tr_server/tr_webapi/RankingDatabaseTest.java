@@ -1,0 +1,97 @@
+package tr_server.tr_server.tr_webapi;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.jdbc.Sql;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.transaction.annotation.Transactional;
+
+import static org.hamcrest.Matchers.contains;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("dev")
+@Transactional
+@Sql("/ranking-fixture.sql")
+class RankingDatabaseTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @ParameterizedTest
+    @CsvSource({"0, Zulu, 10", "1, Alpha, 10", "2, Beta, 5"})
+    void ranksDistinctPlayersByPointsWithStableTies(int page, String tag, int points) throws Exception {
+        mockMvc.perform(rankingRequest("/players").param("page", String.valueOf(page)).param("size", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.number").value(page))
+                .andExpect(jsonPath("$.totalElements").value(3))
+                .andExpect(jsonPath("$.totalPages").value(3))
+                .andExpect(jsonPath("$.content[*].tag").value(contains(tag)))
+                .andExpect(jsonPath("$.content[0].points").value(points));
+    }
+
+    @Test
+    void keepsDistinctPlayerCountWhenTheRequestedPageIsEmpty() throws Exception {
+        mockMvc.perform(rankingRequest("/players").param("page", "3").param("size", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(3))
+                .andExpect(jsonPath("$.totalPages").value(3))
+                .andExpect(jsonPath("$.content").isEmpty());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "points, asc, Beta, Zulu, Alpha",
+            "points, desc, Zulu, Alpha, Beta",
+            "tag, asc, Alpha, Beta, Zulu",
+            "tag, desc, Zulu, Beta, Alpha",
+            "fullName, asc, Zulu, Beta, Alpha",
+            "fullName, desc, Alpha, Beta, Zulu"
+    })
+    void sortsAllLeaderboardColumns(String field, String direction, String first, String second, String third)
+            throws Exception {
+        mockMvc.perform(rankingRequest("/players").param("sort", field + "," + direction))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[*].tag").value(contains(first, second, third)));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "0, 0, Opening, Zulu, 6",
+            "1, 0, Same day, Zulu, 0",
+            "2, 0, Final, Zulu, 4",
+            "1, 1, Same day, Alpha, 10"
+    })
+    void matrixKeepsDateRangeTotalsAndAlignsPointsWithPagedTournaments(
+            int tournamentPage, int playerPage, String tournament, String player, int visiblePoints) throws Exception {
+        mockMvc.perform(rankingRequest("/matrix")
+                        .param("tournamentSort", "date")
+                        .param("tournamentPage", String.valueOf(tournamentPage))
+                        .param("tournamentSize", "1")
+                        .param("playerSort", "totalPoints")
+                        .param("playerPage", String.valueOf(playerPage))
+                        .param("playerSize", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.tournaments.totalElements").value(3))
+                .andExpect(jsonPath("$.tournaments.content[*].name").value(contains(tournament)))
+                .andExpect(jsonPath("$.players.totalElements").value(3))
+                .andExpect(jsonPath("$.players.content[*].tag").value(contains(player)))
+                .andExpect(jsonPath("$.players.content[0].totalPoints").value(10))
+                .andExpect(jsonPath("$.players.content[0].pointsByTournament").value(contains(visiblePoints)));
+    }
+
+    private MockHttpServletRequestBuilder rankingRequest(String endpoint) {
+        return get("/api/rankings" + endpoint)
+                .param("start", "2099-01-01")
+                .param("end", "2099-01-03");
+    }
+}

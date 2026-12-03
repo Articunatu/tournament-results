@@ -8,10 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.jdbc.Sql;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -35,64 +32,6 @@ class SwaggerPlaceholderSortTest {
 
         mockMvc.perform(get("/api/rankings/players").param("sort", "string"))
                 .andExpect(status().isOk());
-    }
-
-    @Test
-    @Transactional
-    @Sql(statements = {
-            """
-            INSERT INTO players (id, tag, first_name, last_name) VALUES
-                ('00000000-0000-0000-0000-000000000001', 'Zulu', 'Ada', 'Smith'),
-                ('00000000-0000-0000-0000-000000000002', 'Alpha', 'Zoe', 'Brown'),
-                ('00000000-0000-0000-0000-000000000003', 'Beta', 'Bea', 'Jones');
-            """,
-            """
-            INSERT INTO tournaments (id, name, date, type) VALUES
-                ('00000000-0000-0000-0000-000000000010', 'Ranking test', '2099-01-01', 'MAJOR'),
-                ('00000000-0000-0000-0000-000000000020', 'Second ranking test', '2099-01-01', 'MAJOR');
-            """,
-            """
-            INSERT INTO results (id, player_id, tournament_id, placement, points) VALUES
-                ('00000000-0000-0000-0000-000000000011', '00000000-0000-0000-0000-000000000001',
-                 '00000000-0000-0000-0000-000000000010', 1, 6),
-                ('00000000-0000-0000-0000-000000000021', '00000000-0000-0000-0000-000000000001',
-                 '00000000-0000-0000-0000-000000000020', 1, 4),
-                ('00000000-0000-0000-0000-000000000012', '00000000-0000-0000-0000-000000000002',
-                 '00000000-0000-0000-0000-000000000010', 2, 10),
-                ('00000000-0000-0000-0000-000000000013', '00000000-0000-0000-0000-000000000003',
-                 '00000000-0000-0000-0000-000000000010', 3, 5);
-            """
-    })
-    void ranksPlayersAcrossPagesAndSupportsAllLeaderboardSortFields() throws Exception {
-        mockMvc.perform(rankingPage(0))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.totalElements").value(3))
-                .andExpect(jsonPath("$.content[0].tag").value("Zulu"))
-                .andExpect(jsonPath("$.content[0].points").value(10));
-
-        mockMvc.perform(rankingPage(1))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content[0].tag").value("Alpha"));
-
-        mockMvc.perform(rankingPage(0).param("sort", "points,asc"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content[0].tag").value("Beta"));
-
-        mockMvc.perform(rankingPage(0).param("sort", "tag,asc"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content[0].tag").value("Alpha"));
-
-        mockMvc.perform(rankingPage(0).param("sort", "fullName,asc"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content[0].fullName").value("Ada Smith"));
-    }
-
-    private MockHttpServletRequestBuilder rankingPage(int page) {
-        return get("/api/rankings/players")
-                .param("start", "2099-01-01")
-                .param("end", "2099-01-01")
-                .param("size", "1")
-                .param("page", String.valueOf(page));
     }
 
     @Test
