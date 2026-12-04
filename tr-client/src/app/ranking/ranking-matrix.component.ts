@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { TablePageEvent } from 'primeng/table';
 import { Subscription } from 'rxjs';
-import { dateRangeError } from './ranking-date-range';
+import { atpPresentRange, dateRangeError } from './ranking-date-range';
 import { RankingMatrixPlayer, RankingMatrixTournament, RankingService } from './ranking.service';
 
 @Component({
@@ -9,6 +9,9 @@ import { RankingMatrixPlayer, RankingMatrixTournament, RankingService } from './
     templateUrl: './ranking-matrix.component.html'
 })
 export class RankingMatrixComponent implements OnInit, OnDestroy {
+    period: 'atp' | 'year' | 'custom' = 'atp';
+    year = new Date().getFullYear();
+    readonly years = Array.from({ length: this.year - 2003 + 1 }, (_, index) => this.year - index);
     startDate = '';
     endDate = '';
     tournaments: RankingMatrixTournament[] = [];
@@ -28,7 +31,7 @@ export class RankingMatrixComponent implements OnInit, OnDestroy {
     playerSort = 'totalPoints';
     playerDir = 'desc';
 
-    private filters?: {
+    filters?: {
         start: string;
         end: string;
         tournamentSort: string;
@@ -41,8 +44,6 @@ export class RankingMatrixComponent implements OnInit, OnDestroy {
     constructor(private service: RankingService) {}
 
     ngOnInit(): void {
-        this.endDate = new Date().toISOString().slice(0, 10);
-        this.startDate = '2003-01-01';
         this.loadMatrix();
     }
 
@@ -51,12 +52,13 @@ export class RankingMatrixComponent implements OnInit, OnDestroy {
     }
 
     loadMatrix(): void {
-        this.filterError = dateRangeError(this.startDate, this.endDate);
+        const { start, end } = this.selectedRange();
+        this.filterError = dateRangeError(start, end);
         if (this.filterError) return;
 
         this.filters = {
-            start: this.startDate,
-            end: this.endDate,
+            start,
+            end,
             tournamentSort: this.tournamentSort,
             tournamentDir: this.tournamentDir,
             playerSort: this.playerSort,
@@ -78,6 +80,17 @@ export class RankingMatrixComponent implements OnInit, OnDestroy {
         this.playerPage = event.rows === this.playerSize ? Math.floor(event.first / event.rows) : 0;
         this.playerSize = event.rows;
         this.fetchPage();
+    }
+
+    private selectedRange(): { start: string; end: string } {
+        switch (this.period) {
+            case 'atp':
+                return atpPresentRange(new Date());
+            case 'year':
+                return { start: `${this.year}-01-01`, end: `${this.year}-12-31` };
+            case 'custom':
+                return { start: this.startDate, end: this.endDate };
+        }
     }
 
     private fetchPage(): void {

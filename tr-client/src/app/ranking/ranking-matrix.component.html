@@ -2,10 +2,25 @@
   <p-card header="Ranking matrix" styleClass="mb-4">
     <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
       <div class="form-field">
+        <label for="matrix-period" class="form-label">Period</label>
+        <select id="matrix-period" [(ngModel)]="period" (ngModelChange)="filterError = ''"
+                class="form-control rounded border border-gray-300 px-3 py-2">
+          <option value="atp">ATP Present</option>
+          <option value="year">Calendar year</option>
+          <option value="custom">Custom</option>
+        </select>
+      </div>
+      <div *ngIf="period === 'year'" class="form-field">
+        <label for="matrix-year" class="form-label">Year</label>
+        <select id="matrix-year" [(ngModel)]="year" class="form-control rounded border border-gray-300 px-3 py-2">
+          <option *ngFor="let yearOption of years" [ngValue]="yearOption">{{yearOption}}</option>
+        </select>
+      </div>
+      <div *ngIf="period === 'custom'" class="form-field">
         <label for="matrix-start-date" class="form-label">Start date</label>
         <input id="matrix-start-date" pInputText type="date" [(ngModel)]="startDate" (ngModelChange)="filterError = ''" class="form-control" />
       </div>
-      <div class="form-field">
+      <div *ngIf="period === 'custom'" class="form-field">
         <label for="matrix-end-date" class="form-label">End date</label>
         <input id="matrix-end-date" pInputText type="date" [(ngModel)]="endDate" (ngModelChange)="filterError = ''" class="form-control" />
       </div>
@@ -37,10 +52,15 @@
     </div>
 
     <button pButton type="button" label="Load matrix" icon="pi pi-refresh" (click)="loadMatrix()" class="mt-4"></button>
+    <p *ngIf="filters as applied" class="mt-2">Showing {{applied.start}} to {{applied.end}}</p>
     <p *ngIf="filterError" role="alert" class="mt-2">{{filterError}}</p>
   </p-card>
 
   <p *ngIf="loadFailed" role="alert" class="mb-4">Could not load the ranking matrix. Try loading it again.</p>
+
+  <p *ngIf="filters && !loading && !loadFailed && !players.length" class="mb-4">
+    No results for this period.
+  </p>
 
   <p-card *ngIf="tournaments.length" header="Tournaments" styleClass="mb-4">
     <div class="flex flex-wrap gap-2">
