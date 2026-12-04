@@ -22,7 +22,7 @@ export interface RankingMatrixPlayer {
     tag?: string;
     fullName?: string;
     totalPoints: number;
-    pointsByTournament: number[];
+    pointsByTournament: (number | null)[];
 }
 
 export interface RankingMatrixResponse {

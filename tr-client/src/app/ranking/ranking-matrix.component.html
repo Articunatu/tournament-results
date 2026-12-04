@@ -70,7 +70,10 @@
       <tr>
         <td class="table-cell">{{row.tag}}</td>
         <td class="table-cell">{{row.fullName}}</td>
-        <td *ngFor="let v of row.pointsByTournament" class="table-cell">{{v}}</td>
+        <td *ngFor="let v of row.pointsByTournament" class="table-cell">
+          <span *ngIf="v === null; else recordedPoints" aria-label="No recorded result">—</span>
+          <ng-template #recordedPoints>{{v}}</ng-template>
+        </td>
         <td class="table-cell font-semibold">{{row.totalPoints}}</td>
       </tr>
     </ng-template>

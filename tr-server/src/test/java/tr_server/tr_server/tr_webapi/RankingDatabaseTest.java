@@ -12,7 +12,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.annotation.Transactional;
 
+import static java.util.Collections.singletonList;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.equalTo;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -65,14 +67,15 @@ class RankingDatabaseTest {
     }
 
     @ParameterizedTest
-    @CsvSource({
+    @CsvSource(nullValues = "null", value = {
             "0, 0, Opening, Zulu, 6",
-            "1, 0, Same day, Zulu, 0",
+            "1, 0, Same day, Zulu, null",
+            "0, 1, Opening, Alpha, 0",
             "2, 0, Final, Zulu, 4",
             "1, 1, Same day, Alpha, 10"
     })
     void matrixKeepsDateRangeTotalsAndAlignsPointsWithPagedTournaments(
-            int tournamentPage, int playerPage, String tournament, String player, int visiblePoints) throws Exception {
+            int tournamentPage, int playerPage, String tournament, String player, Integer visiblePoints) throws Exception {
         mockMvc.perform(rankingRequest("/matrix")
                         .param("tournamentSort", "date")
                         .param("tournamentPage", String.valueOf(tournamentPage))
@@ -86,7 +89,7 @@ class RankingDatabaseTest {
                 .andExpect(jsonPath("$.players.totalElements").value(3))
                 .andExpect(jsonPath("$.players.content[*].tag").value(contains(player)))
                 .andExpect(jsonPath("$.players.content[0].totalPoints").value(10))
-                .andExpect(jsonPath("$.players.content[0].pointsByTournament").value(contains(visiblePoints)));
+                .andExpect(jsonPath("$.players.content[0].pointsByTournament", equalTo(singletonList(visiblePoints))));
     }
 
     private MockHttpServletRequestBuilder rankingRequest(String endpoint) {

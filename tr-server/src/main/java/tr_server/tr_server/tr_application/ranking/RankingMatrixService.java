@@ -83,7 +83,7 @@ public class RankingMatrixService {
         List<PlayerMatrixRow> playerRows = playersSums.getContent().stream().map(summary -> {
             String fullName = ((summary.firstName() != null ? summary.firstName() : "") + " "
                     + (summary.lastName() != null ? summary.lastName() : "")).trim();
-            List<Integer> pts = perTournamentMaps.stream().map(m -> m.getOrDefault(summary.playerId(), 0)).collect(Collectors.toList());
+            List<Integer> pts = perTournamentMaps.stream().map(m -> m.get(summary.playerId())).collect(Collectors.toList());
             return new PlayerMatrixRow(summary.playerId(), summary.tag(), fullName, summary.totalPoints(), pts);
         }).collect(Collectors.toList());
 
