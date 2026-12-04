@@ -14,7 +14,10 @@ describe('RankingMatrixComponent pagination', () => {
             (_start: string, _end: string, tournamentPage: number, tournamentSize: number,
                 playerPage: number, playerSize: number) => of<RankingMatrixResponse>({
                 tournaments: {
-                    content: [{ id: String(tournamentPage), name: 'Tournament ' + tournamentPage }],
+                    content: [
+                        { id: 'first', name: 'Tournament ' + tournamentPage },
+                        { id: 'second', name: 'Another tournament' }
+                    ],
                     totalElements: 11,
                     totalPages: 2,
                     number: tournamentPage,
@@ -22,7 +25,7 @@ describe('RankingMatrixComponent pagination', () => {
                 },
                 players: {
                     content: [{ playerId: String(playerPage), tag: 'Player ' + playerPage,
-                        totalPoints: 12, pointsByTournament: [3] }],
+                        totalPoints: 12, pointsByTournament: [null, 0] }],
                     totalElements: 25,
                     totalPages: 2,
                     number: playerPage,
@@ -41,6 +44,9 @@ describe('RankingMatrixComponent pagination', () => {
         fixture.detectChanges();
 
         expect(getRankingMatrix).toHaveBeenCalledTimes(1);
+        const cells = element.querySelectorAll('tbody td');
+        expect(cells[2].querySelector('[aria-label="No recorded result"]')?.textContent).toBe('—');
+        expect(cells[3].textContent?.trim()).toBe('0');
 
         element.querySelector<HTMLButtonElement>('.p-paginator-next')!.click();
         fixture.detectChanges();

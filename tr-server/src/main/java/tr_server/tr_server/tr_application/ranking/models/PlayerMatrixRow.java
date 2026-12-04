@@ -8,6 +8,7 @@ public class PlayerMatrixRow {
     private String tag;
     private String fullName;
     private int totalPoints;
+    // A null entry indicates that the player has no recorded result for that tournament.
     private List<Integer> pointsByTournament;
 
     public PlayerMatrixRow() {}
