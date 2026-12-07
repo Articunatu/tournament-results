@@ -1,5 +1,8 @@
 package tr_server.tr_server.tr_webapi;
 
+import java.util.UUID;
+
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -11,10 +14,14 @@ import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.annotation.Transactional;
+import tr_server.tr_server.tr_application.tournament.TournamentPointsService;
+import tr_server.tr_server.tr_domain.Result;
 
 import static java.util.Collections.singletonList;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.equalTo;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -28,6 +35,33 @@ class RankingDatabaseTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private TournamentPointsService tournamentPoints;
+
+    @Autowired
+    private EntityManager entityManager;
+
+    @Test
+    void preservesImportedPointsWhenRecalculatingWithoutAPlacement() throws Exception {
+        UUID tournamentId = UUID.fromString("00000000-0000-0000-0000-000000000020");
+        UUID resultId = UUID.fromString("00000000-0000-0000-0000-000000000022");
+
+        entityManager.createNativeQuery("UPDATE results SET points = 0 WHERE id = :id")
+                .setParameter("id", resultId)
+                .executeUpdate();
+        tournamentPoints.recomputePointsForTournament(tournamentId);
+        entityManager.flush();
+        entityManager.clear();
+
+        Result result = entityManager.find(Result.class, resultId);
+        assertNull(result.getPlacement());
+        assertEquals(10, result.getPoints());
+        mockMvc.perform(rankingRequest("/matrix"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.players.content[1].totalPoints").value(10))
+                .andExpect(jsonPath("$.players.content[1].pointsByTournament[1]").value(10));
+    }
 
     @ParameterizedTest
     @CsvSource({"0, Zulu, 10", "1, Alpha, 10", "2, Beta, 5"})

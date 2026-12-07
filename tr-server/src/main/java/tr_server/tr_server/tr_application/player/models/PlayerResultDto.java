@@ -8,12 +8,12 @@ public class PlayerResultDto {
     private UUID tournamentId;
     private String tournamentName;
     private LocalDate tournamentDate;
-    private int placement;
+    private Integer placement;
     private int points;
 
     public PlayerResultDto() {}
 
-    public PlayerResultDto(UUID tournamentId, String tournamentName, int placement) {
+    public PlayerResultDto(UUID tournamentId, String tournamentName, Integer placement) {
         this.tournamentId = tournamentId;
         this.tournamentName = tournamentName;
         this.placement = placement;
@@ -31,8 +31,8 @@ public class PlayerResultDto {
     public LocalDate getTournamentDate() { return tournamentDate; }
     public void setTournamentDate(LocalDate tournamentDate) { this.tournamentDate = tournamentDate; }
 
-    public int getPlacement() { return placement; }
-    public void setPlacement(int placement) { this.placement = placement; }
+    public Integer getPlacement() { return placement; }
+    public void setPlacement(Integer placement) { this.placement = placement; }
 
     public int getPoints() { return points; }
     public void setPoints(int points) { this.points = points; }

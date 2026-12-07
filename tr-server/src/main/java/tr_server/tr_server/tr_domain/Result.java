@@ -28,13 +28,16 @@ public class Result {
     @ManyToOne(fetch = FetchType.LAZY)
     private Tournament tournament;
 
-    private int placement;
+    private Integer placement;
+
+    private Integer sourcePoints;
 
     @Column(nullable = false)
     private int points;
 
     public int calculatePoints() {
-        if (tournament == null || tournament.getType() == null) return 0;
+        if (sourcePoints != null) return sourcePoints;
+        if (placement == null || tournament == null || tournament.getType() == null) return 0;
         return tournament.getType().getPointsForPlacement(placement);
     }
 

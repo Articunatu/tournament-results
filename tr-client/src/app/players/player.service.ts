@@ -15,7 +15,7 @@ export interface PlayerResult {
     tournamentId: string;
     tournamentName: string;
     tournamentDate?: string;
-    placement: number;
+    placement: number | null;
     points: number;
 }
 

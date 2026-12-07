@@ -5,7 +5,7 @@ import { TournamentService, TournamentSummary } from './tournament.service';
 interface TournamentResult {
     playerId: string;
     playerTag?: string;
-    placement: number;
+    placement: number | null;
     points?: number;
 }
 

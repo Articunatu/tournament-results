@@ -8,13 +8,13 @@ public class TournamentResultResponse {
     private UUID playerId;
     private String playerTag;
     private String playerName;
-    private int placement;
+    private Integer placement;
     private int points;
     private LocalDate tournamentDate;
 
     public TournamentResultResponse() {}
 
-    public TournamentResultResponse(UUID playerId, String playerTag, int placement, int points) {
+    public TournamentResultResponse(UUID playerId, String playerTag, Integer placement, int points) {
         this.playerId = playerId;
         this.playerTag = playerTag;
         this.placement = placement;
@@ -33,8 +33,8 @@ public class TournamentResultResponse {
     public String getPlayerName() { return playerName; }
     public void setPlayerName(String playerName) { this.playerName = playerName; }
 
-    public int getPlacement() { return placement; }
-    public void setPlacement(int placement) { this.placement = placement; }
+    public Integer getPlacement() { return placement; }
+    public void setPlacement(Integer placement) { this.placement = placement; }
 
     public int getPoints() { return points; }
     public void setPoints(int points) { this.points = points; }

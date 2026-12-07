@@ -1,5 +1,5 @@
 -- Run while connected to the "tr-db" database.
--- After running this file, run seeds.sql to import the tournament data.
+-- For a new database, run seeds.sql afterward to import sample data.
 
 CREATE TABLE IF NOT EXISTS players (
     id UUID PRIMARY KEY,
@@ -19,9 +19,14 @@ CREATE TABLE IF NOT EXISTS results (
     id UUID PRIMARY KEY,
     player_id UUID REFERENCES players(id),
     tournament_id UUID REFERENCES tournaments(id),
-    placement INTEGER NOT NULL,
-    points INTEGER NOT NULL
+    placement INTEGER,
+    points INTEGER NOT NULL,
+    source_points INTEGER
 );
+
+-- Also upgrade databases created with the earlier schema.
+ALTER TABLE results ALTER COLUMN placement DROP NOT NULL;
+ALTER TABLE results ADD COLUMN IF NOT EXISTS source_points INTEGER;
 
 CREATE INDEX IF NOT EXISTS idx_results_player_id
     ON results(player_id);

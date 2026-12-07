@@ -39,3 +39,8 @@ Install **JDK 26** and **Node.js 24 with npm**. The project includes the Maven W
 Start the API without the `dev` profile. The default JDBC URL is `jdbc:postgresql://localhost:5432/tr-db` and the default username is `postgres`. Provide the database password through `SPRING_DATASOURCE_PASSWORD` in the API process environment. Set `SPRING_DATASOURCE_URL` and `SPRING_DATASOURCE_USERNAME` if your connection settings differ.
 
 To load sample data into a new PostgreSQL database, connect to it and run [`create-schema.sql`](tr-server/create-schema.sql), then [`seeds.sql`](tr-server/seeds.sql), before starting the API.
+
+For an existing PostgreSQL database, rerun `create-schema.sql` before importing
+results with unknown placements. For SQL imports, use `NULL` for an unknown
+`placement` and set both `points` and `source_points` to the recorded points.
+The application preserves `source_points` when it recalculates results.
