@@ -44,3 +44,41 @@ For an existing PostgreSQL database, rerun `create-schema.sql` before importing
 results with unknown placements. For SQL imports, use `NULL` for an unknown
 `placement` and set both `points` and `source_points` to the recorded points.
 The application preserves `source_points` when it recalculates results.
+
+### Import a ranking matrix from Excel or Google Sheets
+
+Export the ranking tab to CSV from Sheets, or use an `.xlsx` workbook. The
+first row contains tournament dates, the second has `Player`, `TOTAL`, and the
+tournament names, and subsequent rows contain player tags and points. Use
+`YYYY-MM-DD` dates in CSV or native date cells in Excel. The importer validates
+any available totals, skips rows without results, and retains recorded zeros.
+
+From `tr-server/` with the PostgreSQL schema already initialized:
+
+```sh
+python3 -m pip install 'psycopg[binary]' openpyxl
+python3 tools/import_ranking_matrix.py ranking.xlsx --sheet 2023
+python3 tools/import_ranking_matrix.py ranking.csv --mapping mapping.json
+```
+
+Set `DATABASE_URL` or the standard PostgreSQL connection variables (`PGHOST`,
+`PGDATABASE`, `PGUSER`, and credentials) for the target database. The commands
+above roll back by default. Review the report and run the same command with
+`--apply` to commit. Use `--delimiter ';'` for semicolon-separated CSV.
+
+The importer matches player tags case-insensitively and matches tournaments
+by name and date. Use a JSON mapping file when tags differ or a tournament
+needs an explicit database identity:
+
+```json
+{
+  "player_aliases": {"Cody Schwab": "iBDW"},
+  "tournament_names": {"GOML @ 2023-07-23": "GOML 2023"},
+  "tournament_ids": {"Genesis 9 @ 2023-01-22": "c0ea4d92-ed58-44a5-b397-2106421fbe39"}
+}
+```
+
+An explicit tournament ID can fill in a missing date on that record. Importing
+the same matrix again leaves existing equal scores in place. Ambiguous matches
+or different existing scores roll back the whole import. New result rows use
+the source points and leave placement unknown.
