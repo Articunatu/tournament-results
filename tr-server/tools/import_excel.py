@@ -3,7 +3,7 @@
 Simple Excel to SQL importer for the tournament-results project.
 
 Usage:
-  python tools/import_excel.py TournamentResultsDB.xlsx --out seeds.sql
+  python tools/import_excel.py TournamentResultsDB-legacy.xlsx --out seeds.sql
 
 The script tries to infer sheets for players, tournaments and results. You can
 provide a JSON mapping file to customize column names.

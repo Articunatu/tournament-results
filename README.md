@@ -47,7 +47,12 @@ The application preserves `source_points` when it recalculates results.
 
 ### Import a ranking matrix from Excel or Google Sheets
 
-Export the ranking tab to CSV from Sheets, or use an `.xlsx` workbook. The
+The repository's [`TournamentResultsDB.xlsx`](tr-server/TournamentResultsDB.xlsx)
+is a snapshot of the Google Sheets workbook. You can also export the ranking tab
+to CSV from Sheets or supply another `.xlsx` workbook. The older workbook with
+separate player, tournament and attendance sheets is available as
+[`TournamentResultsDB-legacy.xlsx`](tr-server/TournamentResultsDB-legacy.xlsx)
+for `tools/import_excel.py`. The
 first row contains tournament dates, the second has `Player`, `TOTAL`, and the
 tournament names, and subsequent rows contain player tags and points. Use
 `YYYY-MM-DD` dates in CSV or native date cells in Excel. The importer validates
@@ -57,7 +62,7 @@ From `tr-server/` with the PostgreSQL schema already initialized:
 
 ```sh
 python3 -m pip install 'psycopg[binary]' openpyxl
-python3 tools/import_ranking_matrix.py ranking.xlsx --sheet 2023
+python3 tools/import_ranking_matrix.py TournamentResultsDB.xlsx --sheet 2023
 python3 tools/import_ranking_matrix.py ranking.csv --mapping mapping.json
 ```
 
