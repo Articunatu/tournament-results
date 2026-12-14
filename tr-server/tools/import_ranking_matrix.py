@@ -48,6 +48,8 @@ def blank(value):
 def points_value(value):
     if type(value) is int:
         points = value
+    elif isinstance(value, float) and value.is_integer():
+        points = int(value)
     elif isinstance(value, str) and re.fullmatch(r"[0-9]+", value.strip()):
         points = int(value)
     else:

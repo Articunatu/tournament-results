@@ -9,7 +9,7 @@ class RankingMatrixTest(unittest.TestCase):
         events, scores, skipped = parse_matrix([
             [2023, None, datetime(2023, 1, 22), "2023-03-12"],
             ["Player", "TOTAL", "Genesis 9", "Collision"],
-            ["Mango", "5", "5", "0"],
+            ["Mango", 5.0, 5.0, "0"],
             ["Mango", "0"],
         ])
         self.assertEqual(list(scores[0][1].values()), [5, 0])
@@ -22,6 +22,10 @@ class RankingMatrixTest(unittest.TestCase):
             parse_matrix([*header, ["Mango", 10, 5]])
         with self.assertRaisesRegex(ValueError, "Duplicate player"):
             parse_matrix([*header, ["Mango", 5, 5], ["mango", 6, 6]])
+
+    def test_rejects_fractional_points(self):
+        with self.assertRaisesRegex(ValueError, "Expected whole points"):
+            parse_matrix([[2023, None, "2023-01-22"], ["Player", "TOTAL", "Genesis 9"], ["Mango", None, 5.5]])
 
     def test_rejects_dates_without_a_year(self):
         with self.assertRaisesRegex(ValueError, "Invalid date"):
