@@ -81,8 +81,8 @@
     <ng-template pTemplate="header">
       <tr class="table-header">
         <th class="table-cell">Tag</th>
-        <th *ngFor="let t of tournaments" class="table-cell">{{t.name}}</th>
         <th class="table-cell">Points in date range</th>
+        <th *ngFor="let t of tournaments" class="table-cell">{{t.name}}</th>
       </tr>
     </ng-template>
     <ng-template pTemplate="body" let-row>

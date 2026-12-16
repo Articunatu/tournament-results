@@ -47,7 +47,10 @@ describe('RankingMatrixComponent pagination', () => {
         expect(getRankingMatrix).toHaveBeenCalledTimes(1);
         const { start, end } = atpPresentRange(new Date());
         expect(getRankingMatrix.calls.mostRecent().args.slice(0, 2)).toEqual([start, end]);
+        const headings = Array.from(element.querySelectorAll('thead th'), cell => cell.textContent?.trim());
+        expect(headings).toEqual(['Tag', 'Points in date range', 'Tournament 0', 'Another tournament']);
         const cells = element.querySelectorAll('tbody td');
+        expect(cells[1].textContent?.trim()).toBe('12');
         expect(cells[2].querySelector('[aria-label="No recorded result"]')?.textContent).toBe('—');
         expect(cells[3].textContent?.trim()).toBe('0');
 
