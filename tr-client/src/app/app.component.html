@@ -1,11 +1,15 @@
-<div class="app-header p-4">
-	<nav class="app-nav">
-		<a routerLink="/" routerLinkActive="active-link" [routerLinkActiveOptions]="{ exact: true }" class="app-nav-link" ariaCurrentWhenActive="page">Ranking</a>
-		<a routerLink="/players" routerLinkActive="active-link" class="app-nav-link" ariaCurrentWhenActive="page">Players</a>
-		<a routerLink="/tournaments" routerLinkActive="active-link" class="app-nav-link" ariaCurrentWhenActive="page">Tournaments</a>
-	</nav>
-</div>
+<header class="app-header">
+  <div class="mx-auto max-w-screen-2xl px-4 py-3 sm:px-6 lg:px-8">
+    <nav aria-label="Main navigation">
+      <p-menubar [model]="navigation" styleClass="app-nav">
+        <ng-template pTemplate="start">
+          <span class="whitespace-nowrap px-3 text-lg font-semibold">Tournament Results</span>
+        </ng-template>
+      </p-menubar>
+    </nav>
+  </div>
+</header>
 
-<main class="p-4">
-	<router-outlet></router-outlet>
+<main class="mx-auto max-w-screen-2xl px-4 py-6 sm:px-6 lg:px-8">
+  <router-outlet></router-outlet>
 </main>
