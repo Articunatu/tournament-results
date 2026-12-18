@@ -11,7 +11,7 @@
 					<input id="ranking-end-date" pInputText type="date" name="end" [(ngModel)]="endDate" (ngModelChange)="filterError = ''" class="form-control" />
 				</div>
 			</div>
-			<button pButton type="submit" class="mt-4">Apply</button>
+			<button pButton type="submit" class="melee-primary mt-4">Apply</button>
 			<p *ngIf="filterError" role="alert" class="mt-2">{{filterError}}</p>
 			<p *ngIf="datesChanged && !filterError" class="mt-2">Apply to update the results for these dates.</p>
 		</form>

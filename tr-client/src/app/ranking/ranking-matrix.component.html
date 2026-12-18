@@ -4,7 +4,7 @@
       <div class="form-field">
         <label for="matrix-period" class="form-label">Period</label>
         <select id="matrix-period" [(ngModel)]="period" (ngModelChange)="filterError = ''"
-                class="form-control rounded border border-gray-300 px-3 py-2">
+                class="form-control">
           <option value="atp">ATP Present</option>
           <option value="year">Calendar year</option>
           <option value="custom">Custom</option>
@@ -12,7 +12,7 @@
       </div>
       <div *ngIf="period === 'year'" class="form-field">
         <label for="matrix-year" class="form-label">Year</label>
-        <select id="matrix-year" [(ngModel)]="year" class="form-control rounded border border-gray-300 px-3 py-2">
+        <select id="matrix-year" [(ngModel)]="year" class="form-control">
           <option *ngFor="let yearOption of years" [ngValue]="yearOption">{{yearOption}}</option>
         </select>
       </div>
@@ -27,10 +27,10 @@
       <div class="form-field">
         <label for="tournament-sort" class="form-label">Tournament sort</label>
         <div class="flex gap-2">
-          <select id="tournament-sort" [(ngModel)]="tournamentSort" class="form-control rounded border border-gray-300 px-3 py-2">
+          <select id="tournament-sort" [(ngModel)]="tournamentSort" class="form-control">
             <option value="date">Date</option>
           </select>
-          <select [(ngModel)]="tournamentDir" aria-label="Tournament sort direction" class="rounded border border-gray-300 px-3 py-2">
+          <select [(ngModel)]="tournamentDir" aria-label="Tournament sort direction">
             <option value="asc">Asc</option>
             <option value="desc">Desc</option>
           </select>
@@ -39,11 +39,11 @@
       <div class="form-field">
         <label for="player-sort" class="form-label">Player sort</label>
         <div class="flex gap-2">
-          <select id="player-sort" [(ngModel)]="playerSort" class="form-control rounded border border-gray-300 px-3 py-2">
+          <select id="player-sort" [(ngModel)]="playerSort" class="form-control">
             <option value="totalPoints">Total Points</option>
             <option value="tag">Tag</option>
           </select>
-          <select [(ngModel)]="playerDir" aria-label="Player sort direction" class="rounded border border-gray-300 px-3 py-2">
+          <select [(ngModel)]="playerDir" aria-label="Player sort direction">
             <option value="desc">Desc</option>
             <option value="asc">Asc</option>
           </select>
@@ -51,7 +51,7 @@
       </div>
     </div>
 
-    <button pButton type="button" label="Load matrix" icon="pi pi-refresh" (click)="loadMatrix()" class="mt-4"></button>
+    <button pButton type="button" label="Load matrix" icon="pi pi-refresh" (click)="loadMatrix()" class="melee-primary mt-4"></button>
     <p *ngIf="filters as applied" class="mt-2">Showing {{applied.start}} to {{applied.end}}</p>
     <p *ngIf="filterError" role="alert" class="mt-2">{{filterError}}</p>
   </p-card>

@@ -1,14 +1,45 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-@import "primeng/resources/themes/saga-blue/theme.css";
+@import "primeng/resources/themes/lara-dark-blue/theme.css";
 @import "primeng/resources/primeng.min.css";
 @import "primeicons/primeicons.css";
+@import "tailwindcss";
+
+:root {
+	--melee-navy: #101b35;
+	--melee-panel: #183b68;
+	--melee-steel: #356a9a;
+	--melee-electric: #55b9f2;
+	--melee-yellow: #f8d747;
+	--melee-metal: #9ba9b8;
+	--melee-text: #e8edf2;
+	--melee-black: #0a1121;
+	--melee-divider: color-mix(in srgb, var(--melee-metal) 45%, transparent);
+
+	color-scheme: dark;
+}
+
+body {
+	background: var(--melee-navy);
+	color: var(--melee-text);
+}
 
 @layer components {
-	.active-link {
-		@apply text-blue-800 font-semibold border-b-2 border-blue-600;
+	.app-nav {
+		@apply flex flex-wrap gap-2;
+	}
+
+	.app-nav-link {
+		@apply border-b-2 border-transparent px-3 py-2 text-sm font-semibold;
+		color: var(--melee-text);
+	}
+
+	.app-nav-link:hover,
+	.data-link:hover {
+		color: var(--melee-electric);
+	}
+
+	.app-nav-link.active-link {
+		border-color: var(--melee-yellow);
+		color: var(--melee-yellow);
 	}
 
 	.form-field {
@@ -16,7 +47,7 @@
 	}
 
 	.form-label {
-		@apply text-sm font-medium text-gray-700;
+		@apply text-sm font-medium;
 	}
 
 	.form-control {
@@ -24,7 +55,8 @@
 	}
 
 	.data-link {
-		@apply font-medium text-blue-600 hover:text-blue-800 hover:underline;
+		@apply font-medium underline-offset-2 hover:underline;
+		color: var(--melee-electric);
 	}
 
 	.table-cell {
@@ -32,6 +64,102 @@
 	}
 
 	.table-header {
-		@apply bg-gray-50 text-left text-sm text-gray-700;
+		@apply text-left text-sm;
 	}
+
+	.muted-text {
+		color: var(--melee-metal);
+	}
+}
+
+.app-header {
+	background: var(--melee-black);
+	border-bottom: 1px solid var(--melee-divider);
+}
+
+.p-card,
+.p-datatable,
+.p-dropdown-panel {
+	border: 1px solid var(--melee-divider);
+	border-radius: 0.5rem;
+}
+
+.p-card {
+	background: var(--melee-panel);
+	color: var(--melee-text);
+}
+
+.p-datatable .p-datatable-thead > tr > th {
+	background: var(--melee-panel);
+	color: var(--melee-text);
+	border-color: var(--melee-divider);
+}
+
+.p-datatable .p-datatable-tbody > tr {
+	background: var(--melee-navy);
+	color: var(--melee-text);
+}
+
+.p-datatable .p-datatable-tbody > tr:nth-child(even) {
+	background: var(--melee-black);
+}
+
+.p-datatable .p-datatable-tbody > tr > td {
+	border-color: var(--melee-divider);
+}
+
+.p-datatable .p-sortable-column .p-sortable-column-icon {
+	color: inherit;
+}
+
+.p-datatable .p-sortable-column.p-highlight,
+.p-paginator .p-paginator-pages .p-paginator-page.p-highlight,
+.p-dropdown-panel .p-dropdown-items .p-dropdown-item.p-highlight {
+	background: var(--melee-electric);
+	color: var(--melee-black);
+}
+
+.p-paginator,
+.p-dropdown-panel {
+	background: var(--melee-black);
+	color: var(--melee-text);
+	border-color: var(--melee-divider);
+}
+
+.p-inputtext,
+.p-dropdown,
+select {
+	background: var(--melee-navy);
+	color: var(--melee-text);
+	border: 1px solid var(--melee-metal);
+	border-radius: 0.375rem;
+}
+
+select {
+	padding: 0.5rem 0.75rem;
+}
+
+.p-button,
+.p-tag {
+	background: var(--melee-steel);
+	color: #fff;
+	border: 1px solid var(--melee-electric);
+}
+
+.p-button.melee-primary {
+	background: var(--melee-yellow);
+	color: var(--melee-black);
+	border-color: var(--melee-yellow);
+}
+
+.p-button:not(:disabled):hover,
+.p-button:not(:disabled):active {
+	background: var(--melee-electric);
+	color: var(--melee-black);
+	border-color: var(--melee-electric);
+}
+
+:is(a, button, input, select, [tabindex]):focus-visible {
+	outline: 2px solid var(--melee-electric);
+	outline-offset: 3px;
 }
