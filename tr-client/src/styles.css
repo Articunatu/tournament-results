@@ -1,7 +1,9 @@
 @import "primeng/resources/themes/lara-dark-blue/theme.css";
 @import "primeng/resources/primeng.min.css";
 @import "primeicons/primeicons.css";
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 :root {
 	--melee-navy: #101b35;
@@ -18,30 +20,12 @@
 }
 
 body {
+	@apply m-0;
 	background: var(--melee-navy);
 	color: var(--melee-text);
 }
 
 @layer components {
-	.app-nav {
-		@apply flex flex-wrap gap-2;
-	}
-
-	.app-nav-link {
-		@apply border-b-2 border-transparent px-3 py-2 text-sm font-semibold;
-		color: var(--melee-text);
-	}
-
-	.app-nav-link:hover,
-	.data-link:hover {
-		color: var(--melee-electric);
-	}
-
-	.app-nav-link.active-link {
-		border-color: var(--melee-yellow);
-		color: var(--melee-yellow);
-	}
-
 	.form-field {
 		@apply flex flex-col gap-1;
 	}
@@ -75,6 +59,24 @@ body {
 .app-header {
 	background: var(--melee-black);
 	border-bottom: 1px solid var(--melee-divider);
+}
+
+.p-menubar.app-nav {
+	background: var(--melee-black);
+	border: 1px solid var(--melee-divider);
+}
+
+.app-nav .p-menubar-root-list {
+	@apply gap-1;
+	background: var(--melee-black);
+}
+
+.app-nav .p-menubar-root-list > .p-menuitem > .p-menuitem-content .p-menuitem-link-active {
+	box-shadow: inset 0 -2px var(--melee-yellow);
+}
+
+.app-nav .p-menubar-root-list > .p-menuitem > .p-menuitem-content .p-menuitem-link-active .p-menuitem-text {
+	color: var(--melee-yellow);
 }
 
 .p-card,

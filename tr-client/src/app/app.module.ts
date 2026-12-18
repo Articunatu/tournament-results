@@ -5,6 +5,7 @@ import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { InputTextModule } from 'primeng/inputtext';
+import { MenubarModule } from 'primeng/menubar';
 import { TagModule } from 'primeng/tag';
 import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -38,6 +39,7 @@ import { TournamentDetailComponent } from './tournaments/tournament-detail.compo
     CardModule,
     InputTextModule,
     TagModule,
+    MenubarModule,
     HttpClientModule
   ],
   providers: [],
