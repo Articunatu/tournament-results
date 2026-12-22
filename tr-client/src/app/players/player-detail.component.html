@@ -32,6 +32,7 @@
             <th class="table-cell" pSortableColumn="tournamentName">Tournament <p-sortIcon field="tournamentName"></p-sortIcon></th>
             <th class="table-cell" pSortableColumn="tournamentDate">Date <p-sortIcon field="tournamentDate"></p-sortIcon></th>
             <th class="table-cell" pSortableColumn="placement">Placement <p-sortIcon field="placement"></p-sortIcon></th>
+            <th class="table-cell" pSortableColumn="points">Points <p-sortIcon field="points"></p-sortIcon></th>
         </tr>
         </ng-template>
 
@@ -40,6 +41,7 @@
             <td class="table-cell">{{ r.tournamentName }}</td>
             <td class="table-cell">{{ r.tournamentDate | date:'yyyy-MM-dd' }}</td>
             <td class="table-cell">{{ r.placement ?? "—" }}</td>
+            <td class="table-cell">{{ r.points }}</td>
         </tr>
         </ng-template>
     </p-table>

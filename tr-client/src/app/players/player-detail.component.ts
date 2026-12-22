@@ -1,20 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { PlayerService } from './player.service';
-
-interface PlayerResult {
-    tournamentId: string;
-    tournamentName: string;
-    tournamentDate?: string;
-    placement: number | null;
-}
-
-interface PlayerSummary {
-    id: string;
-    tag?: string;
-    fullName?: string;
-    totalPoints?: number;
-}
+import { PlayerResult, PlayerService, PlayerSummary } from './player.service';
 
 @Component({
     selector: 'app-player-detail',
