@@ -1,4 +1,5 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { fillTournamentTypes, placementFromPoints } from './placement-from-points.mjs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const dump = read('../../tr-db.sql');
@@ -39,7 +40,9 @@ const result = ([id, playerId, tournamentId, placement, points]) => ({
 const players = dumpRows('players').map(player);
 const tournaments = dumpRows('tournaments').map(tournament);
 const results = dumpRows('results').map(result);
-const historicalTournaments = seedRows('tournaments').map(tournament)
+const seedTournaments = seedRows('tournaments').map(tournament);
+fillTournamentTypes(tournaments, seedTournaments);
+const historicalTournaments = seedTournaments
     .filter(event => event.date >= '2003-01-01' && event.date <= '2007-12-31');
 const historicalIds = new Set(historicalTournaments.map(event => event.id));
 const historicalResults = seedRows('results').map(result).filter(row => historicalIds.has(row.tournamentId));
@@ -74,6 +77,15 @@ if (!results.length || playerIds.size !== players.length || tournamentIds.size !
     throw new Error('Invalid or duplicate records in the SQL data');
 }
 
+const tournamentTypes = new Map(tournaments.map(event => [event.id, event.type]));
+let inferredPlacements = 0;
+for (const row of results) {
+    if (row.placement !== null) continue;
+    row.placement = placementFromPoints(tournamentTypes.get(row.tournamentId), row.points);
+    if (row.placement !== null) inferredPlacements++;
+}
+
 mkdirSync(new URL('../src/assets/', import.meta.url), { recursive: true });
 writeFileSync(new URL('../src/assets/results.json', import.meta.url), JSON.stringify({ players, tournaments, results }));
 console.log(`Exported ${results.length} results across ${tournaments.length} tournaments for ${players.length} players.`);
+console.log(`Inferred ${inferredPlacements} placements from tournament type and points.`);

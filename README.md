@@ -18,6 +18,12 @@ In the repository's Pages settings, use **GitHub Actions** as the source.
 The historical results use the player IDs from the newer dump when the tags
 match, case-insensitively, including the iBDW and Cody Schwab alias.
 
+When a result has no stored placement, the export looks up its points in the
+tournament's MAJOR or PREMIER schedule, including grand finals reset scores.
+The export can reuse a tier from the seed data when the tournament edition
+matches. Results with unknown tiers or unsupported scores keep a blank placement.
+Run `npm run test:export` from `tr-client/` to check the mapping.
+
 ## Run the Java API independently
 
 Install **JDK 26**. From `tr-server/` start the sample API with the Maven Wrapper.

@@ -10,7 +10,8 @@
     "export:data": "node tools/export-results.mjs",
     "prestart": "npm run export:data",
     "prebuild": "npm run export:data",
-    "prewatch": "npm run export:data"
+    "prewatch": "npm run export:data",
+    "test:export": "node --test tools/placement-from-points.test.mjs"
   },
   "private": true,
   "dependencies": {
