@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { TableModule } from 'primeng/table';
+import { TableColumnFilterComponent } from '../shared/table-column-filter.component';
 import { of } from 'rxjs';
 import { PlayerDetailComponent } from './player-detail.component';
 import { PlayerResult, PlayerService } from './player.service';
@@ -15,7 +16,7 @@ describe('PlayerDetailComponent', () => {
             { id: 'b', tournamentId: 'new', tournamentName: 'Imported', placement: null, points: 0 }
         ];
         TestBed.configureTestingModule({
-            imports: [CommonModule, NoopAnimationsModule, TableModule],
+            imports: [CommonModule, NoopAnimationsModule, TableModule, TableColumnFilterComponent],
             declarations: [PlayerDetailComponent],
             providers: [
                 { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: 'player' }) } } },

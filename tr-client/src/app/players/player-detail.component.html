@@ -29,10 +29,30 @@
     >
         <ng-template pTemplate="header">
         <tr class="table-header">
-            <th class="table-cell" pSortableColumn="tournamentName">Tournament <p-sortIcon field="tournamentName"></p-sortIcon></th>
-            <th class="table-cell" pSortableColumn="tournamentDate">Date <p-sortIcon field="tournamentDate"></p-sortIcon></th>
-            <th class="table-cell" pSortableColumn="placement">Placement <p-sortIcon field="placement"></p-sortIcon></th>
-            <th class="table-cell" pSortableColumn="points">Points <p-sortIcon field="points"></p-sortIcon></th>
+            <th class="table-cell" pSortableColumn="tournamentName">
+                <div class="flex items-center gap-2">
+                    <span>Tournament <p-sortIcon field="tournamentName"></p-sortIcon></span>
+                    <app-table-column-filter field="tournamentName" type="text"></app-table-column-filter>
+                </div>
+            </th>
+            <th class="table-cell" pSortableColumn="tournamentDate">
+                <div class="flex items-center gap-2">
+                    <span>Date <p-sortIcon field="tournamentDate"></p-sortIcon></span>
+                    <app-table-column-filter field="tournamentDate" type="date"></app-table-column-filter>
+                </div>
+            </th>
+            <th class="table-cell" pSortableColumn="placement">
+                <div class="flex items-center gap-2">
+                    <span>Placement <p-sortIcon field="placement"></p-sortIcon></span>
+                    <app-table-column-filter field="placement" type="numeric"></app-table-column-filter>
+                </div>
+            </th>
+            <th class="table-cell" pSortableColumn="points">
+                <div class="flex items-center gap-2">
+                    <span>Points <p-sortIcon field="points"></p-sortIcon></span>
+                    <app-table-column-filter field="points" type="numeric"></app-table-column-filter>
+                </div>
+            </th>
         </tr>
         </ng-template>
 
@@ -43,6 +63,9 @@
             <td class="table-cell">{{ r.placement ?? "—" }}</td>
             <td class="table-cell">{{ r.points }}</td>
         </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+            <tr><td class="table-cell" colspan="4">No matching results.</td></tr>
         </ng-template>
     </p-table>
 </div>

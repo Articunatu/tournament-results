@@ -14,9 +14,24 @@
     >
         <ng-template pTemplate="header">
         <tr class="table-header">
-            <th class="table-cell">Name</th>
-            <th class="table-cell" pSortableColumn="date">Date <p-sortIcon field="date"></p-sortIcon></th>
-            <th class="table-cell">Type</th>
+            <th class="table-cell" pSortableColumn="name">
+                <div class="flex items-center gap-2">
+                    <span>Name <p-sortIcon field="name"></p-sortIcon></span>
+                    <app-table-column-filter field="name" type="text"></app-table-column-filter>
+                </div>
+            </th>
+            <th class="table-cell" pSortableColumn="date">
+                <div class="flex items-center gap-2">
+                    <span>Date <p-sortIcon field="date"></p-sortIcon></span>
+                    <app-table-column-filter field="date" type="date"></app-table-column-filter>
+                </div>
+            </th>
+            <th class="table-cell" pSortableColumn="type">
+                <div class="flex items-center gap-2">
+                    <span>Type <p-sortIcon field="type"></p-sortIcon></span>
+                    <app-table-column-filter field="type" type="text"></app-table-column-filter>
+                </div>
+            </th>
         </tr>
         </ng-template>
 
@@ -26,6 +41,9 @@
             <td class="table-cell">{{ t.date | date:'yyyy-MM-dd' }}</td>
             <td class="table-cell">{{ t.type }}</td>
         </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+            <tr><td class="table-cell" colspan="3">No matching results.</td></tr>
         </ng-template>
     </p-table>
 </div>

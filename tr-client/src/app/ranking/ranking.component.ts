@@ -22,6 +22,7 @@ export class RankingComponent implements OnInit, OnDestroy {
     private appliedStart = this.startDate;
     private appliedEnd = this.endDate;
     private sort?: string;
+    private tableFilters: TableLazyLoadEvent['filters'];
     private request?: Subscription;
 
     constructor(private service: RankingService) {}
@@ -52,6 +53,7 @@ export class RankingComponent implements OnInit, OnDestroy {
         const rows = event.rows || this.rows;
         this.first = rows === this.rows ? event.first ?? 0 : 0;
         this.rows = rows;
+        this.tableFilters = event.filters;
         this.sort = typeof event.sortField === 'string'
             ? `${event.sortField},${event.sortOrder === -1 ? 'desc' : 'asc'}`
             : undefined;
@@ -63,7 +65,7 @@ export class RankingComponent implements OnInit, OnDestroy {
         this.loading = true;
         this.loadFailed = false;
         this.request = this.service.getPlayerRanking(
-            this.appliedStart, this.appliedEnd, Math.floor(this.first / this.rows), this.rows, this.sort
+            this.appliedStart, this.appliedEnd, Math.floor(this.first / this.rows), this.rows, this.sort, this.tableFilters
         ).subscribe({
             next: response => {
                 this.players = response.content;

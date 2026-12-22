@@ -1,3 +1,4 @@
+import { filterRows, TableFilters } from '../shared/table-filters';
 import { Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { Page } from '../shared/page.model';
@@ -34,23 +35,25 @@ export interface RankingMatrixResponse {
 export class RankingService {
     constructor(private data: StaticResultsService) {}
 
-    getPlayerRanking(start: string, end: string, page: number, size: number, sort = 'points,desc'): Observable<Page<PlayerRankingRow>> {
+    getPlayerRanking(start: string, end: string, page: number, size: number, sort = 'points,desc', filters?: TableFilters): Observable<Page<PlayerRankingRow>> {
         return this.data.data$.pipe(map(data => {
             const { players } = this.rankPeriod(data, start, end);
-            const rows = sortRows(players, sort, {
-                points: player => player.totalPoints, tag: player => player.tag, fullName: player => player.fullName
-            }).map(({ totalPoints, ...player }) => ({ ...player, points: totalPoints }));
-            return paginate(rows, page, size);
+            const rows = players.map(({ totalPoints, ...player }) => ({ ...player, points: totalPoints }));
+            return paginate(sortRows(filterRows(rows, filters), sort, {
+                points: player => player.points, tag: player => player.tag, fullName: player => player.fullName
+            }), page, size);
         }));
     }
 
     getRankingMatrix(start: string, end: string, tournamentPage: number, tournamentSize: number, playerPage: number, playerSize: number,
-        tournamentSort = 'date', tournamentDir = 'asc', playerSort = 'totalPoints', playerDir = 'desc'): Observable<RankingMatrixResponse> {
+        tournamentSort = 'date', tournamentDir = 'asc', playerSort = 'totalPoints', playerDir = 'desc', filters?: TableFilters): Observable<RankingMatrixResponse> {
         return this.data.data$.pipe(map(data => {
             const { players, tournaments, points } = this.rankPeriod(data, start, end);
-            const events = paginate(sortRows(tournaments, `${tournamentSort},${tournamentDir}`, { date: event => event.date }),
-                tournamentPage, tournamentSize);
-            const ranked = sortRows(players, `${playerSort},${playerDir}`, {
+            const sortedTournaments = sortRows(tournaments, `${tournamentSort},${tournamentDir}`, {
+                date: event => event.date, name: event => event.name, type: event => event.type
+            });
+            const events = paginate(sortedTournaments, tournamentPage, tournamentSize);
+            const ranked = sortRows(filterRows(players, filters), `${playerSort},${playerDir}`, {
                 totalPoints: player => player.totalPoints, tag: player => player.tag
             });
             const page = paginate(ranked, playerPage, playerSize);

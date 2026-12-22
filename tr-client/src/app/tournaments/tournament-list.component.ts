@@ -27,7 +27,7 @@ export class TournamentListComponent implements OnInit {
             sortParam = `${event.sortField},${dir}`;
         }
 
-        this.service.getTournaments(page, size, sortParam).subscribe({
+        this.service.getTournaments(page, size, sortParam, event.filters).subscribe({
             next: res => {
                 this.tournaments = res.content || [];
                 this.totalRecords = res.totalElements || 0;

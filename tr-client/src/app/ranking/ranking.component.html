@@ -23,9 +23,24 @@
              [paginator]="true" [first]="first" [rows]="rows" [totalRecords]="totalRecords" [loading]="loading" [rowsPerPageOptions]="[10,25,50]" styleClass="shadow-sm" [responsiveLayout]="'scroll'">
 		<ng-template pTemplate="header">
 		<tr class="table-header">
-			<th class="table-cell" pSortableColumn="tag">Tag <p-sortIcon field="tag"></p-sortIcon></th>
-			<th class="table-cell" pSortableColumn="fullName">Name <p-sortIcon field="fullName"></p-sortIcon></th>
-			<th class="table-cell" pSortableColumn="points">Points <p-sortIcon field="points"></p-sortIcon></th>
+			<th class="table-cell" pSortableColumn="tag">
+			    <div class="flex items-center gap-2">
+			        <span>Tag <p-sortIcon field="tag"></p-sortIcon></span>
+			        <app-table-column-filter field="tag" type="text"></app-table-column-filter>
+			    </div>
+			</th>
+			<th class="table-cell" pSortableColumn="fullName">
+			    <div class="flex items-center gap-2">
+			        <span>Name <p-sortIcon field="fullName"></p-sortIcon></span>
+			        <app-table-column-filter field="fullName" type="text"></app-table-column-filter>
+			    </div>
+			</th>
+			<th class="table-cell" pSortableColumn="points">
+			    <div class="flex items-center gap-2">
+			        <span>Points <p-sortIcon field="points"></p-sortIcon></span>
+			        <app-table-column-filter field="points" type="numeric"></app-table-column-filter>
+			    </div>
+			</th>
 		</tr>
 		</ng-template>
 		<ng-template pTemplate="body" let-row>
@@ -34,6 +49,9 @@
 			<td class="table-cell">{{row.fullName}}</td>
 			<td class="table-cell font-semibold">{{row.points}}</td>
 		</tr>
+		</ng-template>
+		<ng-template pTemplate="emptymessage">
+			<tr><td class="table-cell" colspan="3">No matching results.</td></tr>
 		</ng-template>
 	</p-table>
 </div>
