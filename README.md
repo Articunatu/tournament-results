@@ -2,37 +2,28 @@
 
 Browse tournament placements, player histories, and points rankings. The Angular client lives in `tr-client/` and the Spring Boot API lives in `tr-server/`.
 
-## Run locally with sample data
+## Static JSON branch
 
-Install **JDK 26** and **Node.js 24 with npm**. The project includes the Maven Wrapper.
+With **Node.js 24**, open `tr-client/` and run `npm ci`, then `npm start` or `npm run build`.
+These commands export `src/assets/results.json` from `tr-db.sql` and the
+2003–2007 results in `tr-server/seeds.sql`. No backend or database is needed
+for the Angular site. Run `npm run export:data` to refresh the JSON after
+editing the SQL files while the development server is running.
 
-1. From the repository root, start the API with the `dev` profile.
+Serve `tr-client/dist/tr-client/` after building. Configure the host to send
+`index.html` for direct visits to Angular routes such as `/ranking/matrix`.
+The historical results use the player IDs from the newer dump when the tags
+match, case-insensitively, including the iBDW and Cody Schwab alias.
 
-   On macOS or Linux
+## Run the Java API independently
 
-   ```bash
-   cd tr-server
-   bash mvnw spring-boot:run -Dspring-boot.run.profiles=dev
-   ```
+Install **JDK 26**. From `tr-server/` start the sample API with the Maven Wrapper.
 
-   On Windows PowerShell
+- Windows PowerShell: `./mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=dev"`
+- macOS or Linux: `bash mvnw spring-boot:run -Dspring-boot.run.profiles=dev`
 
-   ```powershell
-   cd tr-server
-   .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=dev"
-   ```
-
-   The API listens on port 8080. The `dev` profile creates an in-memory H2 database and loads [`tr-server/seeds.sql`](tr-server/seeds.sql) on startup. Launch from `tr-server/` so the app can find the seed file. Restarting restores the sample data.
-
-2. In a second terminal, start the client from the repository root.
-
-   ```bash
-   cd tr-client
-   npm ci
-   npm start
-   ```
-
-3. Open [the leaderboard](http://localhost:4200). The Angular dev server forwards `/api` requests to port 8080.
+The API listens on port 8080. The `dev` profile creates an in-memory H2 database
+and loads [`tr-server/seeds.sql`](tr-server/seeds.sql) on startup.
 
 ## Use PostgreSQL
 

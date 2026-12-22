@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { Page } from '../shared/page.model';
+import { paginate, sortRows, StaticResults, StaticResultsService } from '../shared/static-results.service';
 
 export interface PlayerRankingRow {
     playerId: string;
@@ -32,32 +32,56 @@ export interface RankingMatrixResponse {
 
 @Injectable({ providedIn: 'root' })
 export class RankingService {
-    private base = '/api/rankings/players';
+    constructor(private data: StaticResultsService) {}
 
-    constructor(private http: HttpClient) {}
-
-    getPlayerRanking(start: string, end: string, page: number, size: number, sort?: string): Observable<Page<PlayerRankingRow>> {
-        let params = new HttpParams()
-            .set('start', start)
-            .set('end', end)
-            .set('page', String(page))
-            .set('size', String(size));
-        if (sort) { params = params.set('sort', sort); }
-        return this.http.get<Page<PlayerRankingRow>>(this.base, { params });
+    getPlayerRanking(start: string, end: string, page: number, size: number, sort = 'points,desc'): Observable<Page<PlayerRankingRow>> {
+        return this.data.data$.pipe(map(data => {
+            const { players } = this.rankPeriod(data, start, end);
+            const rows = sortRows(players, sort, {
+                points: player => player.totalPoints, tag: player => player.tag, fullName: player => player.fullName
+            }).map(({ totalPoints, ...player }) => ({ ...player, points: totalPoints }));
+            return paginate(rows, page, size);
+        }));
     }
 
-    getRankingMatrix(start: string, end: string, tournamentPage: number, tournamentSize: number, playerPage: number, playerSize: number, tournamentSort?: string, tournamentDir?: string, playerSort?: string, playerDir?: string): Observable<RankingMatrixResponse> {
-        let params = new HttpParams()
-            .set('start', start)
-            .set('end', end)
-            .set('tournamentPage', String(tournamentPage))
-            .set('tournamentSize', String(tournamentSize))
-            .set('playerPage', String(playerPage))
-            .set('playerSize', String(playerSize));
-        if (tournamentSort) params = params.set('tournamentSort', tournamentSort);
-        if (tournamentDir) params = params.set('tournamentDir', tournamentDir);
-        if (playerSort) params = params.set('playerSort', playerSort);
-        if (playerDir) params = params.set('playerDir', playerDir);
-        return this.http.get<RankingMatrixResponse>('/api/rankings/matrix', { params });
+    getRankingMatrix(start: string, end: string, tournamentPage: number, tournamentSize: number, playerPage: number, playerSize: number,
+        tournamentSort = 'date', tournamentDir = 'asc', playerSort = 'totalPoints', playerDir = 'desc'): Observable<RankingMatrixResponse> {
+        return this.data.data$.pipe(map(data => {
+            const { players, tournaments, points } = this.rankPeriod(data, start, end);
+            const events = paginate(sortRows(tournaments, `${tournamentSort},${tournamentDir}`, { date: event => event.date }),
+                tournamentPage, tournamentSize);
+            const ranked = sortRows(players, `${playerSort},${playerDir}`, {
+                totalPoints: player => player.totalPoints, tag: player => player.tag
+            });
+            const page = paginate(ranked, playerPage, playerSize);
+            return {
+                tournaments: events,
+                players: {
+                    ...page,
+                    content: page.content.map(player => ({
+                        ...player,
+                        pointsByTournament: events.content.map(event => points.get(player.playerId)?.get(event.id) ?? null)
+                    }))
+                }
+            };
+        }));
+    }
+
+    private rankPeriod(data: StaticResults, start: string, end: string) {
+        const tournaments = data.tournaments.filter(event => event.date && event.date >= start && event.date <= end)
+            .sort((a, b) => a.id.localeCompare(b.id));
+        const ids = new Set(tournaments.map(event => event.id));
+        const points = new Map<string, Map<string, number>>();
+        for (const result of data.results) {
+            if (!ids.has(result.tournamentId)) continue;
+            const scores = points.get(result.playerId) ?? new Map<string, number>();
+            scores.set(result.tournamentId, result.points);
+            points.set(result.playerId, scores);
+        }
+        const players = data.players.filter(player => points.has(player.id)).map(player => ({
+            playerId: player.id, tag: player.tag, fullName: player.fullName,
+            totalPoints: [...points.get(player.id)!.values()].reduce((total, score) => total + score, 0)
+        })).sort((a, b) => a.playerId.localeCompare(b.playerId));
+        return { tournaments, players, points };
     }
 }

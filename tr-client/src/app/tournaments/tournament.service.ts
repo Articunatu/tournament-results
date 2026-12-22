@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { Page } from '../shared/page.model';
+import { paginate, sortRows, StaticResultsService } from '../shared/static-results.service';
 
 export interface TournamentSummary {
     id: string;
@@ -21,23 +21,33 @@ export interface TournamentResult {
 
 @Injectable({ providedIn: 'root' })
 export class TournamentService {
-    private base = '/api/tournaments';
+    constructor(private data: StaticResultsService) {}
 
-    constructor(private http: HttpClient) {}
-
-    getTournaments(page: number, size: number, sort?: string): Observable<Page<TournamentSummary>> {
-        let params = new HttpParams().set('page', String(page)).set('size', String(size));
-        if (sort) { params = params.set('sort', sort); }
-        return this.http.get<Page<TournamentSummary>>(this.base, { params });
+    getTournaments(page: number, size: number, sort = 'date,desc'): Observable<Page<TournamentSummary>> {
+        return this.data.data$.pipe(map(data =>
+            paginate(sortRows(data.tournaments, sort, { date: row => row.date, name: row => row.name }), page, size)
+        ));
     }
 
     getTournament(id: string): Observable<TournamentSummary> {
-        return this.http.get<TournamentSummary>(`${this.base}/${id}`);
+        return this.data.data$.pipe(map(data => {
+            const event = data.tournaments.find(row => row.id === id);
+            if (!event) throw new Error('Tournament not found');
+            return event;
+        }));
     }
 
-    getTournamentResults(tournamentId: string, page: number, size: number, sort?: string): Observable<Page<TournamentResult>> {
-        let params = new HttpParams().set('page', String(page)).set('size', String(size));
-        if (sort) { params = params.set('sort', sort); }
-        return this.http.get<Page<TournamentResult>>(`${this.base}/${tournamentId}/results`, { params });
+    getTournamentResults(tournamentId: string, page: number, size: number, sort = 'placement,asc'): Observable<Page<TournamentResult>> {
+        return this.data.data$.pipe(map(data => {
+            const players = new Map(data.players.map(player => [player.id, player]));
+            const rows = data.results.filter(row => row.tournamentId === tournamentId).map(row => ({
+                ...row,
+                playerTag: players.get(row.playerId)?.tag,
+                playerName: players.get(row.playerId)?.fullName
+            }));
+            return paginate(sortRows(rows, sort, {
+                'player.tag': row => row.playerTag, placement: row => row.placement, points: row => row.points
+            }), page, size);
+        }));
     }
 }
