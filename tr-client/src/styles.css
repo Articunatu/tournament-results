@@ -128,13 +128,26 @@ body {
 	border-color: var(--melee-divider);
 }
 
-.p-inputtext,
+.p-inputtext:not(.p-dropdown-label),
 .p-dropdown,
 select {
 	background: var(--melee-navy);
 	color: var(--melee-text);
 	border: 1px solid var(--melee-metal);
 	border-radius: 0.375rem;
+}
+
+.p-paginator .p-dropdown {
+	min-inline-size: 5.5rem;
+}
+
+.p-paginator .p-dropdown-label {
+	padding-inline: 0.75rem 0.25rem;
+}
+
+.p-paginator .p-dropdown-trigger {
+	inline-size: 2rem;
+	flex-shrink: 0;
 }
 
 select {
