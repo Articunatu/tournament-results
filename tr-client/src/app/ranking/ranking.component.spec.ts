@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { By } from '@angular/platform-browser';
@@ -58,19 +58,19 @@ describe('RankingComponent', () => {
         expect(element.querySelector<HTMLButtonElement>('.p-paginator-prev')!.disabled).toBeTrue();
     });
 
-    it('passes column filters to the service and resets pagination', fakeAsync(() => {
+    it('passes column filters to the service and resets pagination', () => {
         element.querySelector<HTMLButtonElement>('.p-paginator-next')!.click();
         fixture.detectChanges();
 
         const table = fixture.debugElement.query(By.directive(Table)).componentInstance as Table;
-        table.filter(1000, 'points', 'gte');
-        tick(table.filterDelay);
+        table.filters = { points: { value: 1000, matchMode: 'gte' } };
+        table._filter();
         fixture.detectChanges();
 
         const args = getPlayerRanking.calls.mostRecent().args;
         expect(args[2]).toBe(0);
         expect(args[5].points).toEqual({ value: 1000, matchMode: 'gte' });
-    }));
+    });
 
     it('rejects reversed, missing, and invalid dates before fetching', () => {
         component.startDate = '2004-01-02';
