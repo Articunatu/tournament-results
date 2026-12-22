@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { Page } from '../shared/page.model';
+import { paginate, sortRows, StaticResultsService } from '../shared/static-results.service';
 
 export interface PlayerSummary {
     id: string;
@@ -21,27 +21,43 @@ export interface PlayerResult {
 
 @Injectable({ providedIn: 'root' })
 export class PlayerService {
-    private base = '/api/players';
+    constructor(private data: StaticResultsService) {}
 
-    constructor(private http: HttpClient) {}
-
-    getPlayers(page: number, size: number, sort?: string): Observable<Page<PlayerSummary>> {
-        let params = new HttpParams().set('page', String(page)).set('size', String(size));
-        if (sort) {
-            params = params.set('sort', sort);
-        }
-        return this.http.get<Page<PlayerSummary>>(this.base, { params });
+    getPlayers(page: number, size: number, sort = 'totalPoints,desc'): Observable<Page<PlayerSummary>> {
+        return this.data.data$.pipe(map(data => {
+            const totals = new Map<string, number>();
+            for (const row of data.results) {
+                totals.set(row.playerId, (totals.get(row.playerId) ?? 0) + row.points);
+            }
+            const rows = data.players.map(player => ({ ...player, totalPoints: totals.get(player.id) ?? 0 }));
+            return paginate(sortRows(rows, sort, {
+                totalPoints: player => player.totalPoints, tag: player => player.tag, fullName: player => player.fullName
+            }), page, size);
+        }));
     }
 
     getPlayer(playerId: string): Observable<PlayerSummary> {
-        return this.http.get<PlayerSummary>(`${this.base}/${playerId}`);
+        return this.data.data$.pipe(map(data => {
+            const player = data.players.find(entry => entry.id === playerId);
+            if (!player) throw new Error('Player not found');
+            const totalPoints = data.results.filter(row => row.playerId === playerId)
+                .reduce((total, row) => total + row.points, 0);
+            return { ...player, totalPoints };
+        }));
     }
 
-    getPlayerResults(playerId: string, page: number, size: number, sort?: string): Observable<Page<PlayerResult>> {
-        let params = new HttpParams().set('page', String(page)).set('size', String(size));
-        if (sort) {
-            params = params.set('sort', sort);
-        }
-        return this.http.get<Page<PlayerResult>>(`${this.base}/${playerId}/results`, { params });
+    getPlayerResults(playerId: string, page: number, size: number, sort = 'tournament.date,desc'): Observable<Page<PlayerResult>> {
+        return this.data.data$.pipe(map(data => {
+            const events = new Map(data.tournaments.map(event => [event.id, event]));
+            const rows = data.results.filter(row => row.playerId === playerId).map(row => ({
+                ...row,
+                tournamentName: events.get(row.tournamentId)?.name ?? '',
+                tournamentDate: events.get(row.tournamentId)?.date
+            }));
+            return paginate(sortRows(rows, sort, {
+                'tournament.date': row => row.tournamentDate, 'tournament.name': row => row.tournamentName,
+                placement: row => row.placement, points: row => row.points
+            }), page, size);
+        }));
     }
 }
