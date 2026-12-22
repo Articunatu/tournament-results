@@ -1,9 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { TableModule } from 'primeng/table';
+import { By } from '@angular/platform-browser';
+import { Table, TableModule } from 'primeng/table';
+import { TableColumnFilterComponent } from '../shared/table-column-filter.component';
 import { of, throwError } from 'rxjs';
 
 import { RankingComponent } from './ranking.component';
@@ -23,7 +25,7 @@ describe('RankingComponent', () => {
         getPlayerRanking.calls.reset();
         getPlayerRanking.and.returnValue(of(page));
         TestBed.configureTestingModule({
-            imports: [CommonModule, FormsModule, NoopAnimationsModule, TableModule],
+            imports: [CommonModule, FormsModule, NoopAnimationsModule, TableModule, TableColumnFilterComponent],
             declarations: [RankingComponent],
             providers: [{ provide: RankingService, useValue: { getPlayerRanking } }],
             schemas: [NO_ERRORS_SCHEMA]
@@ -55,6 +57,20 @@ describe('RankingComponent', () => {
             .toEqual(['2004-01-01', component.endDate, 0, 10]);
         expect(element.querySelector<HTMLButtonElement>('.p-paginator-prev')!.disabled).toBeTrue();
     });
+
+    it('passes column filters to the service and resets pagination', fakeAsync(() => {
+        element.querySelector<HTMLButtonElement>('.p-paginator-next')!.click();
+        fixture.detectChanges();
+
+        const table = fixture.debugElement.query(By.directive(Table)).componentInstance as Table;
+        table.filter(1000, 'points', 'gte');
+        tick(table.filterDelay);
+        fixture.detectChanges();
+
+        const args = getPlayerRanking.calls.mostRecent().args;
+        expect(args[2]).toBe(0);
+        expect(args[5].points).toEqual({ value: 1000, matchMode: 'gte' });
+    }));
 
     it('rejects reversed, missing, and invalid dates before fetching', () => {
         component.startDate = '2004-01-02';

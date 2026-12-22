@@ -40,7 +40,7 @@ export class PlayerDetailComponent implements OnInit {
             sortParam = `${serverField},${dir}`;
         }
 
-        this.service.getPlayerResults(this.playerId, page, size, sortParam).subscribe({
+        this.service.getPlayerResults(this.playerId, page, size, sortParam, event.filters).subscribe({
             next: res => {
                 this.results = res.content || [];
                 this.totalRecords = res.totalElements || 0;

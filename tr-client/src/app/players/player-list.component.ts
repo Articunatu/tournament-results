@@ -27,7 +27,7 @@ export class PlayerListComponent implements OnInit {
             sortParam = `${event.sortField},${dir}`;
         }
 
-        this.playerService.getPlayers(page, size, sortParam).subscribe({
+        this.playerService.getPlayers(page, size, sortParam, event.filters).subscribe({
             next: res => {
                 this.players = res.content || [];
                 this.totalRecords = res.totalElements || 0;

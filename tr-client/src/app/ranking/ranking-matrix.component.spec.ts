@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { TableModule } from 'primeng/table';
+import { TableColumnFilterComponent } from '../shared/table-column-filter.component';
 import { of } from 'rxjs';
 import { atpPresentRange } from './ranking-date-range';
 import { RankingMatrixComponent } from './ranking-matrix.component';
@@ -35,7 +36,7 @@ describe('RankingMatrixComponent pagination', () => {
             })
         );
         TestBed.configureTestingModule({
-            imports: [CommonModule, FormsModule, NoopAnimationsModule, TableModule],
+            imports: [CommonModule, FormsModule, NoopAnimationsModule, TableModule, TableColumnFilterComponent],
             declarations: [RankingMatrixComponent],
             providers: [{ provide: RankingService, useValue: { getRankingMatrix } }],
             schemas: [NO_ERRORS_SCHEMA]

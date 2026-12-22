@@ -29,6 +29,8 @@
         <div class="flex gap-2">
           <select id="tournament-sort" [(ngModel)]="tournamentSort" class="form-control">
             <option value="date">Date</option>
+            <option value="name">Name</option>
+            <option value="type">Type</option>
           </select>
           <select [(ngModel)]="tournamentDir" aria-label="Tournament sort direction">
             <option value="asc">Asc</option>
@@ -58,7 +60,7 @@
 
   <p *ngIf="loadFailed" role="alert" class="mb-4">Could not load the ranking matrix. Try loading it again.</p>
 
-  <p *ngIf="filters && !loading && !loadFailed && !players.length" class="mb-4">
+  <p *ngIf="filters && !loading && !loadFailed && !players.length && !tournaments.length" class="mb-4">
     No results for this period.
   </p>
 
@@ -75,13 +77,23 @@
     </nav>
   </p-card>
 
-  <p-table [value]="players" [lazy]="true" [lazyLoadOnInit]="false" (onPage)="onPlayerPage($event)"
+  <p-table [value]="players" [lazy]="true" [lazyLoadOnInit]="false" (onLazyLoad)="onPlayerPage($event)"
            [paginator]="true" [first]="playerPage * playerSize" [rows]="playerSize" [totalRecords]="totalPlayers"
            [loading]="loading" [rowsPerPageOptions]="[10,20,50]" styleClass="shadow-sm" responsiveLayout="scroll">
     <ng-template pTemplate="header">
       <tr class="table-header">
-        <th class="table-cell">Tag</th>
-        <th class="table-cell">Points in date range</th>
+        <th class="table-cell">
+            <div class="flex items-center gap-2">
+                <span>Tag</span>
+                <app-table-column-filter field="tag" type="text"></app-table-column-filter>
+            </div>
+        </th>
+        <th class="table-cell">
+            <div class="flex items-center gap-2">
+                <span>Points in date range</span>
+                <app-table-column-filter field="totalPoints" type="numeric"></app-table-column-filter>
+            </div>
+        </th>
         <th *ngFor="let t of tournaments" class="table-cell">{{t.name}}</th>
       </tr>
     </ng-template>
@@ -94,6 +106,9 @@
           <ng-template #recordedPoints>{{v}}</ng-template>
         </td>
       </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr><td class="table-cell" [attr.colspan]="tournaments.length + 2">No matching results.</td></tr>
     </ng-template>
   </p-table>
 </div>

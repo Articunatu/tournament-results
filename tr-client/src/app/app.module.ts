@@ -19,6 +19,8 @@ import { PlayerDetailComponent } from './players/player-detail.component';
 import { TournamentListComponent } from './tournaments/tournament-list.component';
 import { TournamentDetailComponent } from './tournaments/tournament-detail.component';
 
+import { TableColumnFilterComponent } from './shared/table-column-filter.component';
+
 @NgModule({
   declarations: [
     AppComponent,
@@ -35,6 +37,7 @@ import { TournamentDetailComponent } from './tournaments/tournament-detail.compo
     BrowserAnimationsModule,
     FormsModule,
     TableModule,
+    TableColumnFilterComponent,
     ButtonModule,
     CardModule,
     InputTextModule,

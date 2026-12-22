@@ -1,3 +1,4 @@
+import { filterRows, TableFilters } from '../shared/table-filters';
 import { Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { Page } from '../shared/page.model';
@@ -23,14 +24,14 @@ export interface PlayerResult {
 export class PlayerService {
     constructor(private data: StaticResultsService) {}
 
-    getPlayers(page: number, size: number, sort = 'totalPoints,desc'): Observable<Page<PlayerSummary>> {
+    getPlayers(page: number, size: number, sort = 'totalPoints,desc', filters?: TableFilters): Observable<Page<PlayerSummary>> {
         return this.data.data$.pipe(map(data => {
             const totals = new Map<string, number>();
             for (const row of data.results) {
                 totals.set(row.playerId, (totals.get(row.playerId) ?? 0) + row.points);
             }
             const rows = data.players.map(player => ({ ...player, totalPoints: totals.get(player.id) ?? 0 }));
-            return paginate(sortRows(rows, sort, {
+            return paginate(sortRows(filterRows(rows, filters), sort, {
                 totalPoints: player => player.totalPoints, tag: player => player.tag, fullName: player => player.fullName
             }), page, size);
         }));
@@ -46,7 +47,7 @@ export class PlayerService {
         }));
     }
 
-    getPlayerResults(playerId: string, page: number, size: number, sort = 'tournament.date,desc'): Observable<Page<PlayerResult>> {
+    getPlayerResults(playerId: string, page: number, size: number, sort = 'tournament.date,desc', filters?: TableFilters): Observable<Page<PlayerResult>> {
         return this.data.data$.pipe(map(data => {
             const events = new Map(data.tournaments.map(event => [event.id, event]));
             const rows = data.results.filter(row => row.playerId === playerId).map(row => ({
@@ -54,7 +55,7 @@ export class PlayerService {
                 tournamentName: events.get(row.tournamentId)?.name ?? '',
                 tournamentDate: events.get(row.tournamentId)?.date
             }));
-            return paginate(sortRows(rows, sort, {
+            return paginate(sortRows(filterRows(rows, filters), sort, {
                 'tournament.date': row => row.tournamentDate, 'tournament.name': row => row.tournamentName,
                 placement: row => row.placement, points: row => row.points
             }), page, size);

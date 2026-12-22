@@ -14,9 +14,24 @@
     >
         <ng-template pTemplate="header">
         <tr class="table-header">
-            <th class="table-cell">Tag</th>
-            <th class="table-cell">Full name</th>
-            <th pSortableColumn="totalPoints" class="table-cell">Points</th>
+            <th class="table-cell" pSortableColumn="tag">
+                <div class="flex items-center gap-2">
+                    <span>Tag <p-sortIcon field="tag"></p-sortIcon></span>
+                    <app-table-column-filter field="tag" type="text"></app-table-column-filter>
+                </div>
+            </th>
+            <th class="table-cell" pSortableColumn="fullName">
+                <div class="flex items-center gap-2">
+                    <span>Full name <p-sortIcon field="fullName"></p-sortIcon></span>
+                    <app-table-column-filter field="fullName" type="text"></app-table-column-filter>
+                </div>
+            </th>
+            <th class="table-cell" pSortableColumn="totalPoints">
+                <div class="flex items-center gap-2">
+                    <span>Points <p-sortIcon field="totalPoints"></p-sortIcon></span>
+                    <app-table-column-filter field="totalPoints" type="numeric"></app-table-column-filter>
+                </div>
+            </th>
         </tr>
         </ng-template>
 
@@ -26,6 +41,9 @@
             <td class="table-cell"><a [routerLink]="['/players', player.id]" class="data-link">{{ player.fullName }}</a></td>
             <td class="table-cell">{{ player.totalPoints }}</td>
         </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+            <tr><td class="table-cell" colspan="3">No matching results.</td></tr>
         </ng-template>
     </p-table>
 </div>

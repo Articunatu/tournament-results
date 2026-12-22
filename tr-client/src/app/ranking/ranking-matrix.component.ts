@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { TablePageEvent } from 'primeng/table';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { Subscription } from 'rxjs';
 import { atpPresentRange, dateRangeError } from './ranking-date-range';
 import { RankingMatrixPlayer, RankingMatrixTournament, RankingService } from './ranking.service';
@@ -39,6 +39,7 @@ export class RankingMatrixComponent implements OnInit, OnDestroy {
         playerSort: string;
         playerDir: string;
     };
+    private tableFilters: TableLazyLoadEvent['filters'];
     private request?: Subscription;
 
     constructor(private service: RankingService) {}
@@ -76,9 +77,11 @@ export class RankingMatrixComponent implements OnInit, OnDestroy {
         this.fetchPage();
     }
 
-    onPlayerPage(event: TablePageEvent): void {
-        this.playerPage = event.rows === this.playerSize ? Math.floor(event.first / event.rows) : 0;
-        this.playerSize = event.rows;
+    onPlayerPage(event: TableLazyLoadEvent): void {
+        const rows = event.rows ?? this.playerSize;
+        this.playerPage = rows === this.playerSize ? Math.floor((event.first ?? 0) / rows) : 0;
+        this.playerSize = rows;
+        this.tableFilters = event.filters;
         this.fetchPage();
     }
 
@@ -103,7 +106,7 @@ export class RankingMatrixComponent implements OnInit, OnDestroy {
 
         this.request = this.service.getRankingMatrix(
             start, end, this.tournamentPage, this.tournamentSize, this.playerPage, this.playerSize,
-            tournamentSort, tournamentDir, playerSort, playerDir
+            tournamentSort, tournamentDir, playerSort, playerDir, this.tableFilters
         ).subscribe({
             next: response => {
                 this.tournaments = response.tournaments.content;
