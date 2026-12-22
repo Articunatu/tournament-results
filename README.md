@@ -10,8 +10,11 @@ These commands export `src/assets/results.json` from `tr-db.sql` and the
 for the Angular site. Run `npm run export:data` to refresh the JSON after
 editing the SQL files while the development server is running.
 
-Serve `tr-client/dist/tr-client/` after building. Configure the host to send
-`index.html` for direct visits to Angular routes such as `/ranking/matrix`.
+Serve `tr-client/dist/tr-client/` after building. Angular uses hash routes,
+such as `/#/ranking/matrix`, so direct links work on static hosting.
+
+GitHub Actions builds and publishes this directory on pushes to `main`.
+In the repository's Pages settings, use **GitHub Actions** as the source.
 The historical results use the player IDs from the newer dump when the tags
 match, case-insensitively, including the iBDW and Cody Schwab alias.
 

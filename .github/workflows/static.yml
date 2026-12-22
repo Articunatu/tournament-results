@@ -32,12 +32,26 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Setup Pages
+        id: pages
         uses: actions/configure-pages@v5
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: tr-client/package-lock.json
+      - name: Install dependencies
+        working-directory: tr-client
+        run: npm ci
+      - name: Build Angular and export ranking data
+        working-directory: tr-client
+        env:
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: npm run build -- --base-href "${PAGES_BASE_PATH%/}/"
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Upload entire repository
-          path: '.'
+          path: tr-client/dist/tr-client
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
