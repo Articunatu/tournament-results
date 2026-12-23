@@ -42,6 +42,13 @@ public enum TournamentType {
                 default -> 0;
             };
         }
+    },
+    MINI {
+        @Override
+        public int getPointsForPlacement(int placement) {
+            // Mini events use the source points recorded in the ranking workbook.
+            return 0;
+        }
     };
 
     public abstract int getPointsForPlacement(int placement);

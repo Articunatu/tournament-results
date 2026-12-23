@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS tournaments (
     id UUID PRIMARY KEY,
     name VARCHAR(255),
     date DATE,
-    type VARCHAR(255) CHECK (type IN ('MAJOR', 'PREMIER'))
+    type VARCHAR(255)
 );
 
 CREATE TABLE IF NOT EXISTS results (
@@ -25,6 +25,9 @@ CREATE TABLE IF NOT EXISTS results (
 );
 
 -- Also upgrade databases created with the earlier schema.
+ALTER TABLE tournaments DROP CONSTRAINT IF EXISTS tournaments_type_check;
+ALTER TABLE tournaments ADD CONSTRAINT tournaments_type_check
+    CHECK (type IN ('MAJOR', 'PREMIER', 'MINI'));
 ALTER TABLE results ALTER COLUMN placement DROP NOT NULL;
 ALTER TABLE results ADD COLUMN IF NOT EXISTS source_points INTEGER;
 
